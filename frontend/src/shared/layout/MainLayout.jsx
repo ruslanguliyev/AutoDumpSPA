@@ -8,8 +8,8 @@ import { AiChatWidget } from '@/features/ai/chat/AiChatWidget';
 import RouteFallback from '@/routes/route-fallback';
 
 /**
- * The shell every public page sits in. AdRails reserves the two 160px columns at
- * 1440px and wider and does nothing at all below that; no page passes ad content yet.
+ * The shell every public page sits in. AdRails reserves a column either side on
+ * desktop screens (1280px and wider) and does nothing at all below that; no page passes ad content yet.
  */
 const MainLayout = () => {
   return (

@@ -8,36 +8,30 @@ type AdRailsProps = {
 };
 
 /**
- * The ad-rail shell from design/pages.md: a 160px rail either side of a 1200px content
- * column. Below the breakpoint the rails are gone and the page lays out exactly as it
- * would without this wrapper — the breakpoint changes nothing else.
+ * The ad-rail shell: a rail either side of the content column on every desktop screen.
  *
- * The breakpoint is 1584px, not the 1440px the first draft of the spec named: two 160px
- * rails, two 16px gaps and two 16px gutters need 1584px before the content column can be
- * 1200px. At 1440px something has to give, and narrowing the content on the commonest
- * desktop width to make room for adverts is the wrong thing to give.
+ * - from 1280px (xl): 120px rails, the content column takes what is left (up to 1200px);
+ * - from 1584px: 160px rails, the content column is the full 1200px.
+ *
+ * The owner asked for the rails on every desktop screen, including the common 1536px
+ * viewport (1920px monitor at 125% Windows scaling), so below 1584px the content gives
+ * way rather than the rails disappearing. Below 1280px there is no room for side
+ * columns at all and the page lays out exactly as it would without this wrapper.
  *
  * Paid placement is always labelled, so a rail's content is expected to carry its own
  * "Ad" pill; `AdSlot` below is the placeholder the design draws.
  */
 export function AdRails({ left, right, children }: AdRailsProps) {
+  const rail = 'hidden w-[120px] shrink-0 xl:block min-[1584px]:w-40';
   return (
-    <div className="w-full min-[1584px]:mx-auto min-[1584px]:flex min-[1584px]:max-w-[1584px] min-[1584px]:justify-center min-[1584px]:gap-4 min-[1584px]:px-4">
-      <aside
-        className="hidden w-40 shrink-0 min-[1584px]:block"
-        aria-label="Advertisement"
-        aria-hidden={left ? undefined : true}
-      >
+    <div className="w-full xl:mx-auto xl:flex xl:max-w-[1584px] xl:justify-center xl:gap-4 xl:px-4">
+      <aside className={rail} aria-label="Advertisement" aria-hidden={left ? undefined : true}>
         {left ? <div className="sticky top-24">{left}</div> : null}
       </aside>
 
-      <div className="min-w-0 min-[1584px]:w-[1200px] min-[1584px]:max-w-[1200px]">{children}</div>
+      <div className="min-w-0 xl:max-w-[1200px] xl:flex-1">{children}</div>
 
-      <aside
-        className="hidden w-40 shrink-0 min-[1584px]:block"
-        aria-label="Advertisement"
-        aria-hidden={right ? undefined : true}
-      >
+      <aside className={rail} aria-label="Advertisement" aria-hidden={right ? undefined : true}>
         {right ? <div className="sticky top-24">{right}</div> : null}
       </aside>
     </div>

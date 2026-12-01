@@ -204,16 +204,15 @@ navigation moves into the drawer; `pages.md` has the contents.
 - **Detail layout** — fluid main + 360px sidebar, `sticky top-24`, 32px gap.
   Below 1024px the sidebar stacks under the main column and the primary action
   moves into a **sticky bottom bar** (icon button + full-width primary).
-- **Ad rails** — only at **≥1584px**: 160px sticky columns either side of the
-  1200px content column, 160×600 and 160×250 slots, dashed placeholder with an
-  "Ad" pill. Hidden below 1584px, where the content column keeps its full width
-  and nothing else changes.
+- **Ad rails** — on every desktop screen, **≥1280px**: sticky columns either
+  side of the content column, dashed placeholder with an "Ad" pill. 120px wide
+  from 1280px (the content column takes the rest, up to 1200px), 160px from
+  1584px (content is the full 1200px; 160×600 and 160×250 slots). Hidden below
+  1280px, where nothing else changes.
 
-  This figure was 1440px in the first draft and the arithmetic does not work:
-  two 160px rails, two 16px gaps and two 16px gutters need 1584px before the
-  content column can be 1200px. At 1440px the content would have to shrink to
-  about 1040px — on the commonest desktop width, to make room for adverts.
-  The rails wait for the room instead.
+  The owner asked (2026-12-01) for the rails on every desktop screen, including
+  the common 1536px viewport (1920px monitor at 125% scaling), so below 1584px
+  the content narrows instead of the rails disappearing.
 - **Empty state** — dashed `border-border-strong` box, muted icon, one line of
   text, one link out.
 - **Loading** — shimmer skeletons in `card-muted`, matching the real card's
