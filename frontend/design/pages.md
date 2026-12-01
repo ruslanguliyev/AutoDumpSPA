@@ -48,8 +48,8 @@ Bottom bar: "© 2026 AutoBaz" + language switcher.
 10. **FAQ** — accordion, 6 questions: how to post, is it free, how promotion
     works, paying without an account, booking a mechanic, reporting a listing.
 
-Ad rails appear either side from 1280px (120px wide, 160px from 1584px) — see
-the Ad rails note in `components.md`.
+Ad rails fill the space either side of the content from 1280px (turbo.az
+style) — see the Ad rails note in `components.md`.
 
 ---
 

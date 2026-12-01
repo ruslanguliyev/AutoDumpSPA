@@ -45,7 +45,7 @@ and only at 390px and 1280px in Russian unless I say otherwise.
 - Branch `redesign/design-system`, built in stages off `master`.
 - Done: tokens + Inter + Bootstrap removed, `shared/ui`, Header/Footer/AdRails,
   the five entity cards.
-- Ad rails render from 1280px (120px wide), 160px from 1584px; the content narrows below 1584.
+- Ad rails (from 1280px) fill everything between the 1200px content and the screen edge, turbo.az style.
 - The sellers directory hides private sellers (`useSellers.js`). Deliberate.
 - The seed is thin: 2 parts, 2 services, 2 specialists, 3 sellers, no promo
   badges, no long names. Numbers measured against it prove little.
