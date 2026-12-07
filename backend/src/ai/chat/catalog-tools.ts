@@ -27,9 +27,16 @@ export type CarSearchInput = {
   condition?: string | null;
   city?: string | null;
   drive?: string | null;
+  /** Only sellers ready to swap ("barter"). Sale only. */
+  barter?: boolean | null;
+  /** Only "urgent sale" listings. Sale only. */
+  urgent?: boolean | null;
 };
 
-export type RentalSearchInput = Omit<CarSearchInput, 'priceFrom' | 'priceTo' | 'mileageTo' | 'condition'> & {
+export type RentalSearchInput = Omit<
+  CarSearchInput,
+  'priceFrom' | 'priceTo' | 'mileageTo' | 'condition' | 'barter' | 'urgent'
+> & {
   pricePerDayTo?: number | null;
 };
 
@@ -103,6 +110,14 @@ export const CATALOG_TOOLS: AiTool[] = [
       priceTo: num,
       mileageTo: { ...int, description: 'Maximum mileage in km.' },
       condition: { ...str, enum: [...SEARCH_CONDITIONS, null] },
+      barter: {
+        type: ['boolean', 'null'],
+        description: 'true only when the user wants to swap / exchange their car (barter, обмен, dəyişmək).',
+      },
+      urgent: {
+        type: ['boolean', 'null'],
+        description: 'true only when the user asks for urgent sales (срочно, təcili). These are often cheaper.',
+      },
     }),
   },
   {
