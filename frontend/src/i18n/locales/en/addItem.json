@@ -155,7 +155,20 @@
     "perDay": "/ day",
     "imagesCount_one": "{{count}} image",
     "imagesCount_other": "{{count}} images",
-    "categoryPlaceholderPartSelect": "Choose a category"
+    "categoryPlaceholderPartSelect": "Choose a category",
+    "barter": "Open to a swap (barter)",
+    "barterWish": "What would you swap for",
+    "barterWishPlaceholder": "E.g. Toyota Prius or any sedan",
+    "barterSurcharge": "Extra payment",
+    "barterSurchargeAny": "Not specified",
+    "barterSurchargeOptions": {
+      "none": "No extra payment",
+      "seller": "I pay the difference",
+      "buyer": "Buyer pays the difference",
+      "either": "By agreement"
+    },
+    "urgent": "Urgent sale",
+    "urgentHint": "The \"Urgent\" mark shows for 14 days and does not move the listing up. You can set it again once it ends."
   },
   "preview": {
     "livePreview": "Live Preview",

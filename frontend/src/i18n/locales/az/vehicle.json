@@ -93,7 +93,8 @@
       "italy": "İtaliya",
       "spain": "İspaniya",
       "uk": "Birləşmiş Krallıq"
-    }
+    },
+    "urgent": "Təcili"
   },
   "specs": {
     "title": "Xüsusiyyətlər",
@@ -129,7 +130,15 @@
   "details": {
     "title": "Avtomobil detalları",
     "notFound": "Avtomobil tapılmadı",
-    "missingId": "Avtomobil ID-si yoxdur"
+    "missingId": "Avtomobil ID-si yoxdur",
+    "barterTitle": "Barter mümkündür",
+    "barterWish": "Nəyə dəyişir: {{wish}}",
+    "surcharge": {
+      "none": "Əlavə ödənişsiz",
+      "seller": "Satıcı üstünə pul verir",
+      "buyer": "Alıcı üstünə pul verir",
+      "either": "Üstünə pul razılaşma ilə"
+    }
   },
   "card": {
     "viewDetails": "Detallara bax",
@@ -147,7 +156,9 @@
     "unlimitedKm": "Limitsiz km",
     "checkAvailability": "Tarixləri yoxla",
     "updatedToday": "bugün {{time}}",
-    "updatedYesterday": "dünən {{time}}"
+    "updatedYesterday": "dünən {{time}}",
+    "urgent": "Təcili",
+    "barter": "Barter"
   },
   "badges": {
     "hot": "HİT"

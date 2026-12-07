@@ -74,6 +74,8 @@ function CatalogAutoCard({ car, variant = 'sale' }) {
                     {car.promotionTier ? <PromotionBadge tier={car.promotionTier} /> : null}
                     {isRent ? <Badge variant="ad">{t('card.rent')}</Badge> : null}
                     {car.isHot ? <Badge variant="hot">{t('card.hot')}</Badge> : null}
+                    {!isRent && car.isUrgent ? <Badge variant="urgent">{t('card.urgent')}</Badge> : null}
+                    {!isRent && car.isBarterAvailable ? <Badge variant="barter">{t('card.barter')}</Badge> : null}
                 </div>
 
                 <FavoriteButton
@@ -218,6 +220,8 @@ function SellerStockCard({ car, variant = 'sale' }) {
                     {car.promotionTier ? <PromotionBadge tier={car.promotionTier} /> : null}
                     {isRent ? <Badge variant="ad">{t('card.rent')}</Badge> : null}
                     {car.isHot ? <Badge variant="hot">{t('card.hot')}</Badge> : null}
+                    {!isRent && car.isUrgent ? <Badge variant="urgent">{t('card.urgent')}</Badge> : null}
+                    {!isRent && car.isBarterAvailable ? <Badge variant="barter">{t('card.barter')}</Badge> : null}
                 </div>
 
                 <FavoriteButton

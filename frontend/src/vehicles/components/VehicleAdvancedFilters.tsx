@@ -295,6 +295,7 @@ const VehicleAdvancedFilters = ({
   const showCurrency = !isHidden('currency');
   const showCredit = !isHidden('isCredit');
   const showBarter = !isHidden('isBarter');
+  const showUrgent = !isHidden('isUrgent');
   const showVehicleType = !isHidden('vehicleType');
   const showYearFrom = !isHidden('yearFrom');
   const showYearTo = !isHidden('yearTo');
@@ -466,6 +467,15 @@ const VehicleAdvancedFilters = ({
                 checked={Boolean(filters.isBarter)}
                 onChange={(value) => setFilter('cars', 'isBarter', value)}
                 label={t('filter.barter')}
+              />
+            </Field>
+          ) : null}
+          {showUrgent ? (
+            <Field>
+              <ToggleFilter
+                checked={Boolean(filters.isUrgent)}
+                onChange={(value) => setFilter('cars', 'isUrgent', value)}
+                label={t('filter.urgent')}
               />
             </Field>
           ) : null}

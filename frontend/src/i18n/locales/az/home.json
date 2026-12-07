@@ -27,5 +27,9 @@
     "wheels": "Təkərlər",
     "interior": "Salon",
     "electronics": "Elektronika"
+  },
+  "quick": {
+    "urgent": "Təcili satış",
+    "barter": "Barter"
   }
 }

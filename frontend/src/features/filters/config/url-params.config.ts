@@ -21,6 +21,10 @@ const VALID_SPECIALIZATIONS = new Set(
 const parseSpecialization = (value: string): FilterValue =>
   VALID_SPECIALIZATIONS.has(value) ? value : '';
 
+/** Yes/no switches in the address: `?barter=1`. Anything but 1/true means "off". */
+const parseFlag = (value: string): FilterValue => value === '1' || value === 'true';
+const serializeFlag = (value: FilterValue): string | null => (value === true ? '1' : null);
+
 const parseCategory = (slug: string): FilterValue =>
   CATEGORY_SLUG_TO_VALUE[slug] ?? '';
 
@@ -56,6 +60,8 @@ export const URL_PARAMS_CONFIG: Record<FilterDomain, FiltersUrlSyncConfig> = {
       { param: 'condition', key: 'condition' },
       { param: 'fuel', key: 'fuel', parse: parseCommaSeparated },
       { param: 'transmission', key: 'transmission', parse: parseCommaSeparated },
+      { param: 'barter', key: 'isBarter', parse: parseFlag, serialize: serializeFlag },
+      { param: 'urgent', key: 'isUrgent', parse: parseFlag, serialize: serializeFlag },
     ],
   },
 

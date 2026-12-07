@@ -93,7 +93,8 @@
       "italy": "Италия",
       "spain": "Испания",
       "uk": "Великобритания"
-    }
+    },
+    "urgent": "Срочно"
   },
   "specs": {
     "title": "Характеристики",
@@ -129,7 +130,15 @@
   "details": {
     "title": "Детали автомобиля",
     "notFound": "Автомобиль не найден",
-    "missingId": "Отсутствует ID автомобиля"
+    "missingId": "Отсутствует ID автомобиля",
+    "barterTitle": "Возможен обмен",
+    "barterWish": "Рассмотрит обмен на: {{wish}}",
+    "surcharge": {
+      "none": "Без доплаты",
+      "seller": "С доплатой от продавца",
+      "buyer": "С доплатой от покупателя",
+      "either": "Доплата по договорённости"
+    }
   },
   "card": {
     "viewDetails": "Посмотреть детали",
@@ -147,7 +156,9 @@
     "unlimitedKm": "Без ограничения пробега",
     "checkAvailability": "Проверить даты",
     "updatedToday": "сегодня {{time}}",
-    "updatedYesterday": "вчера {{time}}"
+    "updatedYesterday": "вчера {{time}}",
+    "urgent": "Срочно",
+    "barter": "Бартер"
   },
   "badges": {
     "hot": "ХИТ"

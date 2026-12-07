@@ -9,6 +9,9 @@ import {
   intlLocale,
 } from '@/lib/format';
 import { splitEngineSummary, translateVehicleEnum } from '@/lib/vehicleEnumLabels';
+import { Badge } from '@/shared/ui/Badge';
+
+const BARTER_SURCHARGES = ['none', 'seller', 'buyer', 'either'] as const;
 
 type Props = {
   title: string;
@@ -22,6 +25,11 @@ type Props = {
   price?: number | null;
   currency?: string;
   priceSuffix?: string;
+  /** Seller marks on a car for sale; rentals never carry them. */
+  isUrgent?: boolean;
+  isBarterAvailable?: boolean;
+  barterWish?: string | null;
+  barterSurcharge?: string | null;
 };
 
 export function VehicleDetailSummary({
@@ -36,6 +44,10 @@ export function VehicleDetailSummary({
   price,
   currency = 'AZN',
   priceSuffix,
+  isUrgent = false,
+  isBarterAvailable = false,
+  barterWish,
+  barterSurcharge,
 }: Props) {
   const { t, i18n } = useTranslation('vehicle');
   const locale = intlLocale(i18n.language);
@@ -60,12 +72,29 @@ export function VehicleDetailSummary({
     { label: t('summary.transmission'), value: transmissionLabel },
   ].filter((tile) => tile.value != null && String(tile.value).trim() !== '' && tile.value !== '—');
 
+  const surcharge = BARTER_SURCHARGES.find((value) => value === barterSurcharge);
+  const barterLine = isBarterAvailable
+    ? [
+        barterWish?.trim() ? t('details.barterWish', { wish: barterWish.trim() }) : null,
+        surcharge ? t(`details.surcharge.${surcharge}`) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
+
   return (
     <article className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-card)] sm:p-5 [overflow-wrap:anywhere]">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           <h1 className="text-[22px] font-semibold tracking-tight text-foreground md:text-[30px]">{title}</h1>
           {subtitle ? <p className="mt-1 text-[15px] text-muted-foreground">{subtitle}</p> : null}
+          {isUrgent || isBarterAvailable ? (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              {isUrgent ? <Badge variant="urgent">{t('card.urgent')}</Badge> : null}
+              {isBarterAvailable ? <Badge variant="barter">{t('details.barterTitle')}</Badge> : null}
+            </div>
+          ) : null}
+          {barterLine ? <p className="mt-2 text-[14px] text-foreground">{barterLine}</p> : null}
         </div>
         <p className="shrink-0 text-[28px] font-bold leading-none text-primary-text md:text-[30px]">
           {formatPrice(price, currency, locale)}

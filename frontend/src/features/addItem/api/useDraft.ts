@@ -336,6 +336,16 @@ async function syncDraftToBackend(draft: ListingDraft) {
         power: parsePower(v.horsepower),
         version: v.trim || undefined,
         drive: v.drivetrain || undefined,
+        // Seller marks exist for cars on sale only; a rental never carries them.
+        ...(draft.purpose === 'RENT'
+          ? { isBarterAvailable: false, isUrgent: false }
+          : {
+              isBarterAvailable: Boolean(v.barter),
+              ...(v.barter
+                ? { barterWish: v.barterWish ?? '', barterSurcharge: v.barterSurcharge ?? '' }
+                : {}),
+              isUrgent: Boolean(v.urgent),
+            }),
         condition: draft.common.condition,
         location: draft.seller.location || undefined,
         description: draft.common.description || undefined,

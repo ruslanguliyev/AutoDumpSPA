@@ -93,7 +93,8 @@
       "italy": "Italy",
       "spain": "Spain",
       "uk": "United Kingdom"
-    }
+    },
+    "urgent": "Urgent sale"
   },
   "specs": {
     "title": "Specifications",
@@ -129,7 +130,15 @@
   "details": {
     "title": "Vehicle Details",
     "notFound": "Vehicle not found",
-    "missingId": "Missing vehicle id"
+    "missingId": "Missing vehicle id",
+    "barterTitle": "Open to a swap",
+    "barterWish": "Would swap for: {{wish}}",
+    "surcharge": {
+      "none": "No extra payment",
+      "seller": "Seller pays the difference",
+      "buyer": "Buyer pays the difference",
+      "either": "Difference by agreement"
+    }
   },
   "card": {
     "viewDetails": "View details",
@@ -148,7 +157,9 @@
     "updatedToday": "today {{time}}",
     "updatedYesterday": "yesterday {{time}}",
     "minDays_one": "Min {{count}} day",
-    "minDays_other": "Min {{count}} days"
+    "minDays_other": "Min {{count}} days",
+    "urgent": "Urgent",
+    "barter": "Barter"
   },
   "badges": {
     "hot": "HOT"

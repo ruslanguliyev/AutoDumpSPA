@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, Repeat, Timer } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /**
@@ -12,6 +12,8 @@ import type { ReactNode } from 'react';
 export type BadgeVariant =
   | 'verified'
   | 'hot'
+  | 'urgent'
+  | 'barter'
   | 'ad'
   | 'category'
   | 'inStock'
@@ -38,6 +40,10 @@ const plain = 'inline-flex items-center gap-1.5 text-[13px] font-semibold leadin
 const variantClasses: Record<BadgeVariant, string> = {
   verified: `${pill} border-success text-success`,
   hot: `${pill} border-transparent bg-promo-vip-fill text-promo-vip-on-fill`,
+  // Seller marks on a car. Neutral surface so they read on any photo and never look
+  // like paid placement or an error; the icon tells them apart.
+  urgent: `${pill} border-border bg-card text-foreground`,
+  barter: `${pill} border-border bg-card text-foreground`,
   // An advert label has to be readable, so this one departs from the first draft of
   // components.md: --subtle-foreground only reaches 2.6:1 as a border on the light
   // background, and the muted label was faint in dark. Border and label both firm up.
@@ -54,6 +60,8 @@ const Dot = () => <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hid
 
 const defaultIcon: Partial<Record<BadgeVariant, ReactNode>> = {
   verified: <Check size={12} strokeWidth={1.5} aria-hidden="true" />,
+  urgent: <Timer size={12} strokeWidth={2} aria-hidden="true" />,
+  barter: <Repeat size={12} strokeWidth={2} aria-hidden="true" />,
   openNow: <Dot />,
   closed: <Dot />,
 };

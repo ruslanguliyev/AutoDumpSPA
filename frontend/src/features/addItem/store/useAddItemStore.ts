@@ -51,6 +51,14 @@ export type ListingVehicle = {
   transmission: string;
   fuel: string;
   drivetrain: string;
+  /** Ready to swap the car; sale only. */
+  barter?: boolean;
+  /** What the seller would take in exchange. */
+  barterWish?: string;
+  /** none | seller | buyer | either: who adds money in a swap; '' when not chosen. */
+  barterSurcharge?: string;
+  /** "Urgent sale" mark: runs 14 days from the first save and does not move the listing up. */
+  urgent?: boolean;
   /**
    * The live listing's description in the other interface languages, made by AI after
    * publishing. Absent on drafts and while the description was edited since.
