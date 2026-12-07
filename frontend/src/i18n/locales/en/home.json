@@ -27,5 +27,9 @@
     "wheels": "Wheels",
     "interior": "Interior",
     "electronics": "Electronics"
+  },
+  "quick": {
+    "urgent": "Urgent sale",
+    "barter": "Barter"
   }
 }

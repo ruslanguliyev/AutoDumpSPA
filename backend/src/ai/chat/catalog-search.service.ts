@@ -128,6 +128,8 @@ export class CatalogSearchService {
     if (input.condition) where.condition = eqi(input.condition);
     if (input.city) where.location = ci(input.city);
     if (input.drive) where.drive = ci(input.drive);
+    if (input.barter) where.isBarterAvailable = true;
+    if (input.urgent) where.urgentUntil = { gt: new Date() };
 
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.vehicle.findMany({

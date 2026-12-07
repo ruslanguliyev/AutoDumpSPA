@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { useAddItemStore } from '@/features/addItem/store/useAddItemStore';
 
+const BARTER_SURCHARGES = ['none', 'seller', 'buyer', 'either'] as const;
+
 const inputClass =
   'w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
@@ -9,8 +11,12 @@ const PricingStep = () => {
   const { t } = useTranslation('addItem');
   const draft = useAddItemStore((state) => state.draft);
   const setPricingField = useAddItemStore((state) => state.setPricingField);
+  const setVehicleField = useAddItemStore((state) => state.setVehicleField);
 
   if (!draft) return null;
+
+  // Barter and "urgent" are marks on a car for sale; rentals and parts do not have them.
+  const vehicle = draft.type === 'vehicle' && draft.purpose !== 'RENT' ? draft.vehicle : undefined;
 
   return (
     <div className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
@@ -77,6 +83,75 @@ const PricingStep = () => {
           {t('form.vatIncluded')}
         </label>
       </div>
+
+      {vehicle ? (
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="rounded-xl border border-border bg-muted/30 px-3 py-3 text-sm">
+            <label className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-primary"
+                checked={Boolean(vehicle.barter)}
+                onChange={(event) => setVehicleField('barter', event.target.checked)}
+              />
+              {t('form.barter')}
+            </label>
+            {vehicle.barter ? (
+              <div className="mt-3 grid gap-3">
+                <div>
+                  <label
+                    htmlFor="barter-wish"
+                    className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground"
+                  >
+                    {t('form.barterWish')}
+                  </label>
+                  <input
+                    id="barter-wish"
+                    className={inputClass}
+                    maxLength={120}
+                    placeholder={t('form.barterWishPlaceholder')}
+                    value={vehicle.barterWish ?? ''}
+                    onChange={(event) => setVehicleField('barterWish', event.target.value)}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="barter-surcharge"
+                    className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground"
+                  >
+                    {t('form.barterSurcharge')}
+                  </label>
+                  <select
+                    id="barter-surcharge"
+                    className={inputClass}
+                    value={vehicle.barterSurcharge ?? ''}
+                    onChange={(event) => setVehicleField('barterSurcharge', event.target.value)}
+                  >
+                    <option value="">{t('form.barterSurchargeAny')}</option>
+                    {BARTER_SURCHARGES.map((value) => (
+                      <option key={value} value={value}>
+                        {t(`form.barterSurchargeOptions.${value}`)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ) : null}
+          </div>
+          <div className="rounded-xl border border-border bg-muted/30 px-3 py-3 text-sm">
+            <label className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-primary"
+                checked={Boolean(vehicle.urgent)}
+                onChange={(event) => setVehicleField('urgent', event.target.checked)}
+              />
+              {t('form.urgent')}
+            </label>
+            <p className="mt-1 text-xs text-muted-foreground">{t('form.urgentHint')}</p>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

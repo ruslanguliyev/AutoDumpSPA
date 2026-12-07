@@ -20,6 +20,7 @@ query EditListing($id: String!) {
     id brand model generation version year mileage vin fuel transmission
     displacement horsepower engineVolume power bodyType drive condition location description
     translations price currency imageUrls
+    isBarterAvailable barterWish barterSurcharge isUrgent
     rental { deposit minDays maxDays kmPerDay minDriverAge }
   }
   partByListing(listingId: $id) {
@@ -71,6 +72,10 @@ type EditQueryResult = {
     price: number | null;
     currency: string | null;
     imageUrls: string[];
+    isBarterAvailable: boolean;
+    barterWish: string | null;
+    barterSurcharge: string | null;
+    isUrgent: boolean;
     rental: {
       deposit: number | null;
       minDays: number;
@@ -181,6 +186,10 @@ export const buildDraftFromServer = (
           transmission: v.transmission ?? '',
           fuel: v.fuel ?? '',
           drivetrain: v.drive ?? '',
+          barter: Boolean(v.isBarterAvailable),
+          barterWish: v.barterWish ?? '',
+          barterSurcharge: v.barterSurcharge ?? '',
+          urgent: Boolean(v.isUrgent),
           translations: v.translations ?? null,
           translationsEdited: [],
         }

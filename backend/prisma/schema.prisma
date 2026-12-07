@@ -215,6 +215,12 @@ model Vehicle {
   isHot             Boolean  @default(false)
   isCreditAvailable Boolean  @default(false)
   isBarterAvailable Boolean  @default(false)
+  /// What the seller would take in exchange (free text, e.g. "Toyota Prius"). Only with barter.
+  barterWish        String?
+  /// Who adds money in a barter: none, seller (seller pays extra), buyer (buyer pays extra), either.
+  barterSurcharge   String?
+  /// "Urgent sale" mark, shown until this moment. It never moves the listing up: that stays paid promotion.
+  urgentUntil       DateTime?
   hasDamage         Boolean  @default(false)
   isRepainted       Boolean  @default(false)
   wasInAccident     Boolean  @default(false)
@@ -227,6 +233,8 @@ model Vehicle {
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@index([vin])
+  @@index([isBarterAvailable])
+  @@index([urgentUntil])
 }
 
 model Part {

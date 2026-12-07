@@ -155,6 +155,22 @@ export class VehicleObject {
   @Field()
   isBarterAvailable: boolean;
 
+  /** What the seller would take in exchange. Null without barter. */
+  @Field(() => String, { nullable: true })
+  barterWish: string | null;
+
+  /** none, seller, buyer or either: who adds money in a barter. Null without barter. */
+  @Field(() => String, { nullable: true })
+  barterSurcharge: string | null;
+
+  /** "Urgent sale" mark is on right now. It does not change the order in catalogues. */
+  @Field()
+  isUrgent: boolean;
+
+  /** When the urgent mark runs out; null when it is off. */
+  @Field(() => Date, { nullable: true })
+  urgentUntil: Date | null;
+
   @Field()
   hasDamage: boolean;
 
@@ -248,6 +264,14 @@ export class VehiclesFilterInput {
   @Field({ nullable: true })
   location?: string;
 
+  /** Only cars whose seller is ready to swap. */
+  @Field({ nullable: true })
+  isBarter?: boolean;
+
+  /** Only cars with a running "urgent sale" mark. */
+  @Field({ nullable: true })
+  isUrgent?: boolean;
+
   @Field(() => Int, { nullable: true })
   limit?: number;
 
@@ -334,6 +358,16 @@ export class CreateVehicleInput {
 
   @Field({ nullable: true })
   isBarterAvailable?: boolean;
+
+  @Field({ nullable: true })
+  barterWish?: string;
+
+  @Field({ nullable: true })
+  barterSurcharge?: string;
+
+  /** Tick to start the 14-day "urgent sale" mark, untick to remove it. */
+  @Field({ nullable: true })
+  isUrgent?: boolean;
 
   @Field({ nullable: true })
   hasDamage?: boolean;
@@ -433,6 +467,16 @@ export class UpdateVehicleInput {
 
   @Field({ nullable: true })
   isBarterAvailable?: boolean;
+
+  @Field({ nullable: true })
+  barterWish?: string;
+
+  @Field({ nullable: true })
+  barterSurcharge?: string;
+
+  /** Tick to start the 14-day "urgent sale" mark, untick to remove it. */
+  @Field({ nullable: true })
+  isUrgent?: boolean;
 
   @Field({ nullable: true })
   hasDamage?: boolean;

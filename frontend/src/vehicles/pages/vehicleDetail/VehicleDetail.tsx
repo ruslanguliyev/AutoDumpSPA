@@ -136,6 +136,10 @@ export default function VehicleDetail() {
               price={car.price}
               currency={car.currency ?? 'AZN'}
               priceSuffix={isRent ? t('card.perDay') : undefined}
+              isUrgent={!isRent && Boolean(car.isUrgent)}
+              isBarterAvailable={!isRent && Boolean(car.isBarterAvailable)}
+              barterWish={car.barterWish ?? null}
+              barterSurcharge={car.barterSurcharge ?? null}
             />
             <VehicleDetailSpecs car={car} />
             <VehicleDetailMechanics

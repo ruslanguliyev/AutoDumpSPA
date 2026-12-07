@@ -27,5 +27,9 @@
     "wheels": "Диски",
     "interior": "Салон",
     "electronics": "Электроника"
+  },
+  "quick": {
+    "urgent": "Срочная продажа",
+    "barter": "Бартер"
   }
 }

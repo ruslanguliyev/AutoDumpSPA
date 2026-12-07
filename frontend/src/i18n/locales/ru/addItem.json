@@ -154,7 +154,20 @@
     "publicImageHint": "Убедитесь, что URL изображения доступен публично.",
     "pricePerDay": "Цена за сутки",
     "perDay": "/ сутки",
-    "categoryPlaceholderPartSelect": "Выберите категорию"
+    "categoryPlaceholderPartSelect": "Выберите категорию",
+    "barter": "Готов к обмену (бартер)",
+    "barterWish": "На что готовы обменять",
+    "barterWishPlaceholder": "Например, Toyota Prius или любой седан",
+    "barterSurcharge": "Доплата",
+    "barterSurchargeAny": "Не указано",
+    "barterSurchargeOptions": {
+      "none": "Без доплаты",
+      "seller": "Доплачу я",
+      "buyer": "Доплачивает покупатель",
+      "either": "По договорённости"
+    },
+    "urgent": "Срочная продажа",
+    "urgentHint": "Пометка «Срочно» видна 14 дней и не поднимает объявление в выдаче. После окончания срока её можно поставить снова."
   },
   "preview": {
     "livePreview": "Предпросмотр",

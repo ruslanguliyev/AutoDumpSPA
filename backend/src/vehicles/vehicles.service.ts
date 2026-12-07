@@ -29,6 +29,12 @@ import {
   UpdateVehicleInput,
   VehiclesFilterInput,
 } from './vehicle.types';
+import {
+  isUrgentNow,
+  nextUrgentUntil,
+  normalizeBarterSurcharge,
+  normalizeBarterWish,
+} from './vehicle-marks';
 
 /** Strict "YYYY-MM-DD" to a UTC-midnight Date; anything else is ignored. */
 function parseDay(value: string | null | undefined): Date | undefined {
@@ -69,6 +75,22 @@ export function presentVin(vin: string | null | undefined, reveal: boolean): str
   if (reveal) return vin;
   const visible = vin.slice(-4);
   return `${'*'.repeat(Math.max(vin.length - visible.length, 0))}${visible}`;
+}
+
+/**
+ * Barter details to store. Switching barter off clears them, so an old wish never
+ * shows up again when the seller turns barter back on later.
+ */
+function barterChanges(input: UpdateVehicleInput): Prisma.VehicleUpdateInput {
+  if (input.isBarterAvailable === false) {
+    return { barterWish: null, barterSurcharge: null };
+  }
+  return {
+    ...(input.barterWish !== undefined ? { barterWish: normalizeBarterWish(input.barterWish) } : {}),
+    ...(input.barterSurcharge !== undefined
+      ? { barterSurcharge: normalizeBarterSurcharge(input.barterSurcharge) }
+      : {}),
+  };
 }
 
 const vehicleWithListingSeller = Prisma.validator<Prisma.VehicleDefaultArgs>()({
@@ -125,6 +147,10 @@ export class VehiclesService {
       isHot: row.isHot,
       isCreditAvailable: row.isCreditAvailable,
       isBarterAvailable: row.isBarterAvailable,
+      barterWish: row.isBarterAvailable ? row.barterWish : null,
+      barterSurcharge: row.isBarterAvailable ? row.barterSurcharge : null,
+      isUrgent: isUrgentNow(row.urgentUntil),
+      urgentUntil: isUrgentNow(row.urgentUntil) ? row.urgentUntil : null,
       hasDamage: row.hasDamage,
       isRepainted: row.isRepainted,
       wasInAccident: row.wasInAccident,
@@ -242,6 +268,14 @@ export class VehiclesService {
         contains: filter.location.trim(),
         mode: 'insensitive',
       };
+    }
+
+    if (filter?.isBarter) {
+      where.isBarterAvailable = true;
+    }
+
+    if (filter?.isUrgent) {
+      where.urgentUntil = { gt: new Date() };
     }
 
     const priceFilter: Prisma.DecimalNullableFilter = {};
@@ -363,6 +397,11 @@ export class VehiclesService {
         isHot: input.isHot ?? false,
         isCreditAvailable: input.isCreditAvailable ?? false,
         isBarterAvailable: input.isBarterAvailable ?? false,
+        barterWish: input.isBarterAvailable ? normalizeBarterWish(input.barterWish) : null,
+        barterSurcharge: input.isBarterAvailable
+          ? normalizeBarterSurcharge(input.barterSurcharge)
+          : null,
+        urgentUntil: nextUrgentUntil(input.isUrgent, null) ?? null,
         hasDamage: input.hasDamage ?? false,
         isRepainted: input.isRepainted ?? false,
         wasInAccident: input.wasInAccident ?? false,
@@ -390,6 +429,7 @@ export class VehiclesService {
 
     await this.assertListingOwnership(userId, vehicle.listingId);
     if (input.description !== undefined) assertDescriptionWithinLimit(input.description);
+    const urgentUntil = nextUrgentUntil(input.isUrgent, vehicle.urgentUntil);
 
     await this.prisma.vehicle.update({
       where: { id },
@@ -436,6 +476,8 @@ export class VehiclesService {
         ...(input.isBarterAvailable !== undefined
           ? { isBarterAvailable: input.isBarterAvailable }
           : {}),
+        ...barterChanges(input),
+        ...(urgentUntil !== undefined ? { urgentUntil } : {}),
         ...(input.hasDamage !== undefined ? { hasDamage: input.hasDamage } : {}),
         ...(input.isRepainted !== undefined
           ? { isRepainted: input.isRepainted }

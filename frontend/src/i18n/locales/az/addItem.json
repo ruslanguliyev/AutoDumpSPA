@@ -154,7 +154,20 @@
     "publicImageHint": "Şəkil URL ünvanının hamı üçün açıq olduğuna əmin olun.",
     "pricePerDay": "Günlük qiymət",
     "perDay": "/ gün",
-    "categoryPlaceholderPartSelect": "Kateqoriya seçin"
+    "categoryPlaceholderPartSelect": "Kateqoriya seçin",
+    "barter": "Barter mümkündür",
+    "barterWish": "Nəyə dəyişərdiniz",
+    "barterWishPlaceholder": "Məsələn, Toyota Prius və ya istənilən sedan",
+    "barterSurcharge": "Üstünə pul",
+    "barterSurchargeAny": "Göstərilməyib",
+    "barterSurchargeOptions": {
+      "none": "Əlavə ödənişsiz",
+      "seller": "Mən üstünə pul verirəm",
+      "buyer": "Alıcı üstünə pul verir",
+      "either": "Razılaşma ilə"
+    },
+    "urgent": "Təcili satış",
+    "urgentHint": "\"Təcili\" nişanı 14 gün görünür və elanı yuxarı qaldırmır. Müddət bitəndən sonra yenidən qoymaq olar."
   },
   "preview": {
     "livePreview": "Önbaxış",

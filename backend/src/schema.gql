@@ -287,6 +287,8 @@ input CreateSpecialistVehicleInput {
 }
 
 input CreateVehicleInput {
+  barterSurcharge: String
+  barterWish: String
   bodyType: String
   brand: String!
   color: String
@@ -305,6 +307,7 @@ input CreateVehicleInput {
   isCreditAvailable: Boolean
   isHot: Boolean
   isRepainted: Boolean
+  isUrgent: Boolean
   location: String
   marketRegion: String
   mileage: Int!
@@ -1124,6 +1127,8 @@ input UpdateSpecialistInput {
 }
 
 input UpdateVehicleInput {
+  barterSurcharge: String
+  barterWish: String
   bodyType: String
   brand: String
   color: String
@@ -1142,6 +1147,7 @@ input UpdateVehicleInput {
   isCreditAvailable: Boolean
   isHot: Boolean
   isRepainted: Boolean
+  isUrgent: Boolean
   location: String
   marketRegion: String
   mileage: Int
@@ -1179,6 +1185,8 @@ enum UserRole {
 }
 
 type VehicleObject {
+  barterSurcharge: String
+  barterWish: String
   bodyType: String
   brand: String!
   bumpedAt: DateTime!
@@ -1199,6 +1207,7 @@ type VehicleObject {
   isCreditAvailable: Boolean!
   isHot: Boolean!
   isRepainted: Boolean!
+  isUrgent: Boolean!
   listingId: String!
   location: String
   marketRegion: String
@@ -1214,6 +1223,7 @@ type VehicleObject {
   seller: VehicleSellerObject
   translations: JSON
   transmission: String!
+  urgentUntil: DateTime
   vehicleType: String!
   version: String
   viewsCount: Int!
@@ -1240,6 +1250,8 @@ input VehiclesFilterInput {
   brand: String
   condition: String
   fuel: String
+  isBarter: Boolean
+  isUrgent: Boolean
   limit: Int
   location: String
   model: String
