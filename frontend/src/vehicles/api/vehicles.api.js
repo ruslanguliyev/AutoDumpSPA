@@ -13,7 +13,7 @@ query Vehicles($filter: VehiclesFilterInput) {
       isHot isCreditAvailable isBarterAvailable
       hasDamage isRepainted wasInAccident
       ownersCount seatsCount marketRegion
-      seller { id name type hasPublicPage verified rating city phone logo }
+      seller { id name type hasPublicPage verified phoneVerified rating city phone logo }
       promotionTier viewsCount bumpedAt
     }
     total
@@ -31,7 +31,7 @@ query VehicleById($id: String!) {
     isHot isCreditAvailable isBarterAvailable
     hasDamage isRepainted wasInAccident
     ownersCount seatsCount marketRegion
-    seller { id name type hasPublicPage verified rating city phone logo }
+    seller { id name type hasPublicPage verified phoneVerified rating city phone logo }
     promotionTier viewsCount bumpedAt
   }
 }
@@ -180,7 +180,7 @@ query PromotedVehicles($tier: PromotionTier, $limit: Int) {
     isHot isCreditAvailable isBarterAvailable
     hasDamage isRepainted wasInAccident
     ownersCount seatsCount marketRegion
-    seller { id name type hasPublicPage verified rating city phone logo }
+    seller { id name type hasPublicPage verified phoneVerified rating city phone logo }
     promotionTier viewsCount bumpedAt
   }
 }

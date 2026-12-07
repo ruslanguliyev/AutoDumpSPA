@@ -148,6 +148,7 @@ export class VehiclesService {
             type: String(seller.type).toLowerCase(),
             hasPublicPage: true,
             verified: seller.verified,
+            phoneVerified: Boolean(seller.phoneVerified && seller.showPhone),
             rating: seller.rating,
             city: seller.city,
             phone: seller.showPhone ? seller.phone : null,

@@ -220,7 +220,8 @@
     "listings_one": "{{count, number}} listing",
     "listings_other": "{{count, number}} listings",
     "reviews_one": "{{count, number}} review",
-    "reviews_other": "{{count, number}} reviews"
+    "reviews_other": "{{count, number}} reviews",
+    "phoneVerified": "Number confirmed"
   },
   "trust": {
     "buyerProtection": "Buyer protection",

@@ -49,8 +49,8 @@ export class AppointmentObject {
   @Field()
   customerName: string;
 
-  @Field()
-  customerEmail: string;
+  @Field(() => String, { nullable: true })
+  customerEmail: string | null;
 
   @Field()
   createdAt: Date;

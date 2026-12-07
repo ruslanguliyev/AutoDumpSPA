@@ -104,7 +104,7 @@ type AiUsageDayReport {
 
 type AppointmentObject {
   createdAt: DateTime!
-  customerEmail: String!
+  customerEmail: String
   customerName: String!
   date: String!
   decidedAt: DateTime
@@ -145,9 +145,11 @@ type AuthPayload {
 
 type AuthUser {
   createdAt: DateTime!
-  email: String!
+  email: String
   fullName: String!
   id: String!
+  phone: String
+  phoneVerifiedAt: DateTime
   role: UserRole!
   updatedAt: DateTime!
 }
@@ -452,6 +454,7 @@ type Mutation {
   cancelRental(id: String!): RentalBookingObject!
   changePassword(input: ChangePasswordInput!): AuthPayload!
   closeListing(id: String!): ListingObject!
+  confirmPhoneLink(code: String!, phone: String!): AuthUser!
   createAuction(input: CreateAuctionInput!): AuctionObject!
   createInquiry(input: CreateInquiryInput!): InquiryObject!
   createListing(input: CreateListingInput!): ListingObject!
@@ -474,6 +477,7 @@ type Mutation {
   generateListingDescription(input: GenerateListingDescriptionInput!): GenerateListingDescriptionResult!
   grantPromotion(days: Int!, targetId: String!, targetType: PromotionTarget!, tier: PromotionTier!): Boolean!
   login(email: String!, password: String!): AuthPayload!
+  loginWithPhone(code: String!, fullName: String, phone: String!): AuthPayload!
   markInquiryRead(id: String!): InquiryObject!
   parseVehicleSearchQuery(language: AiLanguage!, query: String!): ParsedVehicleSearch!
   placeBid(input: PlaceBidInput!): BidObject!
@@ -483,6 +487,8 @@ type Mutation {
   removeRentalBlock(id: String!): Boolean!
   reportListing(input: ReportListingInput!): Boolean!
   requestAppointment(input: RequestAppointmentInput!): AppointmentObject!
+  requestPhoneCode(locale: String, phone: String!): PhoneCodeSentObject!
+  requestPhoneLinkCode(locale: String, phone: String!): PhoneCodeSentObject!
   requestRental(input: RequestRentalInput!): RentalBookingObject!
   revokePromotion(id: String!): Boolean!
   setProfileVerified(targetId: String!, targetType: ReviewTargetType!, verified: Boolean!): Boolean!
@@ -589,6 +595,7 @@ type PartSellerObject {
   logo: String
   name: String!
   phone: String
+  phoneVerified: Boolean!
   rating: Float!
   type: String!
   verified: Boolean!
@@ -612,6 +619,13 @@ input PartsFilterInput {
   priceTo: Float
   search: String
   sellerId: String
+}
+
+type PhoneCodeSentObject {
+  devCode: String
+  expiresInSec: Int!
+  phone: String!
+  resendInSec: Int!
 }
 
 input PlaceBidInput {
@@ -831,7 +845,7 @@ type ReportObject {
   listingTitle: String!
   openReportsForListing: Int!
   reason: ReportReason!
-  reporterEmail: String!
+  reporterEmail: String
   sellerName: String!
   status: ReportStatus!
 }
@@ -899,6 +913,7 @@ type SellerObject {
   listingsCount: Int
   name: String!
   phone: String
+  phoneVerified: Boolean!
   rating: Float!
   reviewsCount: Int!
   showPhone: Boolean!
@@ -1160,9 +1175,11 @@ input UpdateVehicleInput {
 
 type UserObject {
   createdAt: DateTime!
-  email: String!
+  email: String
   fullName: String!
   id: String!
+  phone: String
+  phoneVerifiedAt: DateTime
   role: UserRole!
   updatedAt: DateTime!
 }
@@ -1229,6 +1246,7 @@ type VehicleSellerObject {
   logo: String
   name: String!
   phone: String
+  phoneVerified: Boolean!
   rating: Float!
   type: String!
   verified: Boolean!

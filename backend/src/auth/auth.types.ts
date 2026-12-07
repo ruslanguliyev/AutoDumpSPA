@@ -16,8 +16,16 @@ export class AuthUser {
   @Field()
   id: string;
 
-  @Field()
-  email: string;
+  /** Null for accounts created by phone only. */
+  @Field(() => String, { nullable: true })
+  email: string | null;
+
+  /** SMS-confirmed phone in E.164, or null. */
+  @Field(() => String, { nullable: true })
+  phone?: string | null;
+
+  @Field(() => Date, { nullable: true })
+  phoneVerifiedAt?: Date | null;
 
   @Field()
   fullName: string;

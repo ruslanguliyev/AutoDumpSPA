@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
 
 import { Badge } from '@/shared/ui/Badge';
+import { PhoneVerifiedBadge } from '@/shared/ui/PhoneVerifiedBadge';
 import RatingStars from '@/shared/ui/RatingStars/RatingStars';
 import { hasPublicSellerPage, normalizeSellerType } from '@/shared/utils/sellerType';
 
@@ -16,6 +17,8 @@ type SellerLike = {
   logo?: string | null;
   avatarUrl?: string | null;
   verified?: boolean;
+  /** The shown phone was confirmed by SMS. */
+  phoneVerified?: boolean;
   hasPublicPage?: boolean;
 };
 
@@ -71,6 +74,7 @@ export function MiniSellerCard({ seller, className = '' }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-[16px] font-semibold text-foreground">{name}</h3>
             {seller.verified ? <Badge variant="verified">{t('seller.verified')}</Badge> : null}
+            {seller.phoneVerified ? <PhoneVerifiedBadge /> : null}
           </div>
           {typeLabel ? <p className="mt-0.5 text-[13px] text-muted-foreground">{typeLabel}</p> : null}
           {showRating ? (

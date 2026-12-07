@@ -26,6 +26,10 @@ export class SellerObject {
   @Field()
   showPhone: boolean;
 
+  /** The phone is the owner's SMS-confirmed number ("Номер подтверждён"). */
+  @Field()
+  phoneVerified: boolean;
+
   /** Private: only filled for the seller themselves (mySeller / create / update). */
   @Field({ nullable: true })
   contactEmail?: string | null;
