@@ -704,3 +704,29 @@ model AiSearchMiss {
   @@index([createdAt])
   @@index([tool, createdAt])
 }
+
+/// Every market price estimate we showed, with the asking price at that moment, so the
+/// estimate can later be checked against what the car actually sold for.
+model PriceEstimateLog {
+  id          String   @id @default(cuid())
+  /// The listed car, when the estimate was for a listing (null for a wizard draft).
+  vehicleId   String?
+  brand       String
+  model       String
+  year        Int
+  mileage     Int?
+  /// OK or NOT_ENOUGH_DATA
+  status      String
+  sampleSize  Int
+  /// AZN, null when there was not enough data.
+  median      Int?
+  low         Int?
+  high        Int?
+  askingAzn   Int?
+  /// BELOW, FAIR or ABOVE; null without an asking price.
+  verdict     String?
+  createdAt   DateTime @default(now())
+
+  @@index([vehicleId, createdAt])
+  @@index([brand, model, createdAt])
+}

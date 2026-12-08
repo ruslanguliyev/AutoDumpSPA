@@ -139,4 +139,32 @@ describe('AiService', () => {
     expect(result.filters.brand).toBeNull();
     expect(result.unapplied).toEqual(['семейная машина']);
   });
+
+  describe('explainPrice', () => {
+    const priceFacts = {
+      brand: 'Kia', model: 'Rio', year: 2019, mileage: 50_000, fuel: null, transmission: null, engineVolume: null,
+      askingAzn: 18_000, verdict: 'BELOW' as const, median: 20_000, low: 19_000, high: 21_000, sampleSize: 6,
+      medianYear: 2019, medianMileage: 90_000,
+    };
+
+    it('returns the checked text and caches it for the same facts', async () => {
+      const { service, provider } = setup();
+      (provider.complete as jest.Mock).mockResolvedValue({ text: 'Cheaper than usual for a Rio of this age.' });
+      await expect(service.explainPrice('1.2.3.4', priceFacts, 'EN')).resolves.toBe('Cheaper than usual for a Rio of this age.');
+      await expect(service.explainPrice('1.2.3.4', priceFacts, 'EN')).resolves.toBe('Cheaper than usual for a Rio of this age.');
+      expect(provider.complete).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects an unusable answer and respects the rate limit', async () => {
+      const { service, provider } = setup();
+      (provider.complete as jest.Mock).mockResolvedValue({ text: '' });
+      await expect(service.explainPrice('ip', priceFacts, 'RU')).rejects.toMatchObject({ extensions: { code: 'INVALID_RESULT' } });
+      await expect(service.explainPrice('ip', { ...priceFacts, year: 2018 }, 'RU')).rejects.toMatchObject({
+        extensions: { code: 'INVALID_RESULT' },
+      });
+      await expect(service.explainPrice('ip', { ...priceFacts, year: 2017 }, 'RU')).rejects.toMatchObject({
+        extensions: { code: 'RATE_LIMITED' },
+      });
+    });
+  });
 });
