@@ -1,0 +1,17 @@
+{
+  "title": "Market price",
+  "range": "Usually {{low}} – {{high}} {{currency}}",
+  "basis_one": "Based on {{count}} similar listing on azavto.az.",
+  "basis_other": "Based on {{count}} similar listings on azavto.az.",
+  "sellerHint": "It is a hint; the price is up to you.",
+  "notEnoughData": "Not enough similar listings to estimate the price.",
+  "verdict": {
+    "BELOW": "Below market",
+    "FAIR": "At market",
+    "ABOVE": "Above market"
+  },
+  "explain": "Why this price?",
+  "explaining": "Working it out…",
+  "explainFailed": "Could not explain the estimate. Please try later.",
+  "explainLimit": "Today's limit for explanations is used up."
+}

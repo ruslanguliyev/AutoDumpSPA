@@ -1,0 +1,17 @@
+{
+  "title": "Bazar qiyməti",
+  "range": "Adətən {{low}} – {{high}} {{currency}}",
+  "basis_one": "azavto.az-da {{count}} oxşar elan əsasında.",
+  "basis_other": "azavto.az-da {{count}} oxşar elan əsasında.",
+  "sellerHint": "Bu, sadəcə tövsiyədir, qiyməti siz təyin edirsiniz.",
+  "notEnoughData": "Qiyməti qiymətləndirmək üçün oxşar elan azdır.",
+  "verdict": {
+    "BELOW": "Bazardan aşağı",
+    "FAIR": "Bazar səviyyəsində",
+    "ABOVE": "Bazardan yuxarı"
+  },
+  "explain": "Niyə belə qiymət?",
+  "explaining": "Hesablanır…",
+  "explainFailed": "Qiymətləndirməni izah etmək alınmadı. Bir az sonra yenidən cəhd edin.",
+  "explainLimit": "Bugünkü izah limiti bitib."
+}
