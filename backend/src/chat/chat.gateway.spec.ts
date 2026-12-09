@@ -5,21 +5,25 @@ import { ChatGateway, handshakeToken, userRoom } from './chat.gateway';
 const jwt = new JwtService({ secret: 'test-secret' });
 const user = { id: 'u1', tokenVersion: 2 };
 const auth = { validateUserById: jest.fn(async (id: string) => (id === user.id ? user : null)) };
-const client = (token?: string, query?: string) =>
-  ({ handshake: { auth: token === undefined ? {} : { token }, query: query ? { token: query } : {} } }) as never;
+type FakeClient = { handshake: { auth: Record<string, unknown>; query: Record<string, unknown> } };
+const client = (token?: string, query?: string): FakeClient => ({
+  handshake: { auth: token === undefined ? {} : { token }, query: query ? { token: query } : {} },
+});
+
+const asClient = (token?: string, query?: string) => client(token, query) as never;
 
 describe('ChatGateway', () => {
   const gateway = new ChatGateway(jwt, auth as never);
 
   it('reads the token from auth or the query, with or without "Bearer"', () => {
-    expect(handshakeToken(client('Bearer abc'))).toBe('abc');
-    expect(handshakeToken(client(undefined, 'xyz'))).toBe('xyz');
-    expect(handshakeToken(client())).toBeNull();
+    expect(handshakeToken(asClient('Bearer abc'))).toBe('abc');
+    expect(handshakeToken(asClient(undefined, 'xyz'))).toBe('xyz');
+    expect(handshakeToken(asClient())).toBeNull();
   });
 
   it('accepts a valid token of the current version', async () => {
     const token = await jwt.signAsync({ sub: 'u1', email: 'a@b.c', tv: 2 });
-    await expect(gateway.authenticate(client(token))).resolves.toBe('u1');
+    await expect(gateway.authenticate(asClient(token))).resolves.toBe('u1');
   });
 
   it('rejects revoked, foreign, broken and missing tokens', async () => {
@@ -27,9 +31,9 @@ describe('ChatGateway', () => {
     const stranger = await jwt.signAsync({ sub: 'nobody', email: 'x@y.z' });
     const forged = await new JwtService({ secret: 'other' }).signAsync({ sub: 'u1', email: 'a@b.c', tv: 2 });
     for (const token of [old, stranger, forged, 'garbage']) {
-      await expect(gateway.authenticate(client(token))).resolves.toBeNull();
+      await expect(gateway.authenticate(asClient(token))).resolves.toBeNull();
     }
-    await expect(gateway.authenticate(client())).resolves.toBeNull();
+    await expect(gateway.authenticate(asClient())).resolves.toBeNull();
   });
 
   it('disconnects unauthenticated clients and puts others in their room', async () => {
