@@ -5,7 +5,8 @@ import SpecialistCard from '@/specialists/components/SpecialistCard';
 import SectionHeader from '@/shared/ui/SectionHeader';
 import Skeleton from '@/shared/ui/Skeleton';
 
-const SPECIALISTS_LIMIT = 4;
+/** Masters lead the home page, so the block shows two rows on desktop and swipes on phones. */
+const SPECIALISTS_LIMIT = 8;
 
 const TopSpecialists = () => {
   const { t } = useTranslation('home');
@@ -21,7 +22,7 @@ const TopSpecialists = () => {
       <section className="py-8">
         <SectionHeader title={t('sections.topSpecialists', 'Top Specialists')} />
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: SPECIALISTS_LIMIT }).map((_, i) => (
+          {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-[340px] w-full" />
           ))}
         </div>
@@ -40,9 +41,9 @@ const TopSpecialists = () => {
         linkText={t('common.findSpecialists', 'Find Specialists')}
         linkHref="/specialists"
       />
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 [&>*]:h-full">
+      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] sm:grid sm:overflow-visible sm:pb-0 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 [&>*]:h-full">
         {topSpecialists.map((specialist) => (
-          <div key={specialist.id} className="h-full">
+          <div key={specialist.id} className="h-full w-[82%] shrink-0 snap-start sm:w-auto">
             <SpecialistCard specialist={specialist} />
           </div>
         ))}

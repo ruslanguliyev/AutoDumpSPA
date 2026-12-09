@@ -5,14 +5,26 @@
     "youMayAlsoLike": "You May Also Like",
     "featuredVehicles": "Featured Vehicles",
     "topAutoServices": "Top Auto Services",
-    "topSpecialists": "Top Specialists"
+    "topSpecialists": "Top Specialists",
+    "parts": "Parts"
   },
   "common": {
     "viewAll": "View All",
     "seeMore": "See More",
     "viewInventory": "View Inventory",
     "findServices": "Find Services",
-    "findSpecialists": "Find Specialists"
+    "findSpecialists": "Find Specialists",
+    "allParts": "All parts"
+  },
+  "search": {
+    "title": "Find a part or a mechanic",
+    "parts": "Parts",
+    "specialists": "Mechanics",
+    "partsLabel": "Part name or OEM number",
+    "partsPlaceholder": "E.g. brake pads or 04465-33450",
+    "submit": "Search",
+    "specialistsHint": "What does your car need?",
+    "allSpecialists": "All mechanics"
   },
   "categories": {
     "brakeRotors": "Brake Rotors",

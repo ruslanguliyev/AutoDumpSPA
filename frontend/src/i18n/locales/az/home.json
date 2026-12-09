@@ -5,14 +5,26 @@
     "youMayAlsoLike": "Sizə Maraqlı Ola Bilər",
     "featuredVehicles": "Seçilmiş Avtomobillər",
     "topAutoServices": "Ən Yaxşı Avtoservis",
-    "topSpecialists": "Ən Yaxşı Mütəxəssislər"
+    "topSpecialists": "Ən Yaxşı Mütəxəssislər",
+    "parts": "Ehtiyat hissələri"
   },
   "common": {
     "viewAll": "Hamısına Bax",
     "seeMore": "Daha Çox",
     "viewInventory": "Kataloqa Bax",
     "findServices": "Servisləri Tap",
-    "findSpecialists": "Mütəxəssisləri Tap"
+    "findSpecialists": "Mütəxəssisləri Tap",
+    "allParts": "Bütün ehtiyat hissələri"
+  },
+  "search": {
+    "title": "Ehtiyat hissəsi və ya usta tapın",
+    "parts": "Hissələr",
+    "specialists": "Ustalar",
+    "partsLabel": "Hissənin adı və ya OEM nömrəsi",
+    "partsPlaceholder": "Məsələn, əyləc qəlibləri və ya 04465-33450",
+    "submit": "Axtar",
+    "specialistsHint": "Maşına nə lazımdır?",
+    "allSpecialists": "Bütün ustalar"
   },
   "categories": {
     "brakeRotors": "Əyləc diskləri",
