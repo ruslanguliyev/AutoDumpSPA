@@ -12,6 +12,7 @@ import { ReviewsSection } from '@/features/reviews/components/ReviewsSection';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import Breadcrumbs from '@/shared/ui/Breadcrumbs/Breadcrumbs';
 import { Badge } from '@/shared/ui/Badge';
+import { PhoneVerifiedBadge } from '@/shared/ui/PhoneVerifiedBadge';
 import Button from '@/shared/ui/button';
 import { Input } from '@/shared/ui/Input';
 import AutoCard from '@/vehicles/components/AutoCardComponent/AutoCard';
@@ -184,7 +185,14 @@ export default function SellerDetailPage({
           variant="seller"
           name={seller.name || t('detail.fallbackName')}
           verified={Boolean(seller.verified)}
-          verifiedBadge={seller.verified ? <Badge variant="verified">{verifiedLabel}</Badge> : null}
+          verifiedBadge={
+            seller.verified || seller.phoneVerified ? (
+              <>
+                {seller.verified ? <Badge variant="verified">{verifiedLabel}</Badge> : null}
+                {seller.phoneVerified ? <PhoneVerifiedBadge /> : null}
+              </>
+            ) : null
+          }
           rating={{ rating: ratingValue, reviewsCount }}
           activity={memberSince ? t('vehicle.memberSince', { date: memberSince }) : null}
           location={city}

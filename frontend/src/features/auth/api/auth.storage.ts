@@ -4,7 +4,10 @@ const TOKEN_KEY = 'autobaz-token';
 export type AuthUser = {
   id: string;
   fullName: string;
-  email: string;
+  /** Null for accounts created by phone only. */
+  email: string | null;
+  /** SMS-confirmed phone in E.164, or null. */
+  phone?: string | null;
   role: string;
   createdAt: string;
 };
@@ -17,6 +20,7 @@ const REGISTER_MUTATION = `
         id
         fullName
         email
+        phone
         role
         createdAt
       }
@@ -32,6 +36,7 @@ const LOGIN_MUTATION = `
         id
         fullName
         email
+        phone
         role
         createdAt
       }
@@ -45,6 +50,7 @@ const ME_QUERY = `
       id
       fullName
       email
+      phone
       role
       createdAt
     }
@@ -120,4 +126,64 @@ export const fetchCurrentUser = async (
   } catch {
     return null;
   }
+};
+
+export type PhoneCodeSent = {
+  phone: string;
+  expiresInSec: number;
+  resendInSec: number;
+  /** Development only: the code, returned while no real SMS gateway is connected. */
+  devCode: string | null;
+};
+
+const PHONE_CODE_FIELDS = 'phone expiresInSec resendInSec devCode';
+
+export const requestPhoneCode = async (payload: { phone: string; locale?: string }) => {
+  const data = await gqlRequest<{ requestPhoneCode: PhoneCodeSent }>(
+    `mutation RequestPhoneCode($phone: String!, $locale: String) {
+      requestPhoneCode(phone: $phone, locale: $locale) { ${PHONE_CODE_FIELDS} }
+    }`,
+    { phone: payload.phone, locale: payload.locale ?? null },
+    null,
+  );
+  return data.requestPhoneCode;
+};
+
+export const loginWithPhone = async (payload: {
+  phone: string;
+  code: string;
+  fullName?: string;
+}): Promise<{ accessToken: string; user: AuthUser }> => {
+  const data = await gqlRequest<{ loginWithPhone: { accessToken: string; user: AuthUser } }>(
+    `mutation LoginWithPhone($phone: String!, $code: String!, $fullName: String) {
+      loginWithPhone(phone: $phone, code: $code, fullName: $fullName) {
+        accessToken
+        user { id fullName email phone role createdAt }
+      }
+    }`,
+    { phone: payload.phone, code: payload.code, fullName: payload.fullName ?? null },
+    null,
+  );
+  saveAccessToken(data.loginWithPhone.accessToken);
+  return data.loginWithPhone;
+};
+
+export const requestPhoneLinkCode = async (payload: { phone: string; locale?: string }) => {
+  const data = await gqlRequest<{ requestPhoneLinkCode: PhoneCodeSent }>(
+    `mutation RequestPhoneLinkCode($phone: String!, $locale: String) {
+      requestPhoneLinkCode(phone: $phone, locale: $locale) { ${PHONE_CODE_FIELDS} }
+    }`,
+    { phone: payload.phone, locale: payload.locale ?? null },
+  );
+  return data.requestPhoneLinkCode;
+};
+
+export const confirmPhoneLink = async (payload: { phone: string; code: string }) => {
+  const data = await gqlRequest<{ confirmPhoneLink: { id: string; phone: string | null } }>(
+    `mutation ConfirmPhoneLink($phone: String!, $code: String!) {
+      confirmPhoneLink(phone: $phone, code: $code) { id phone }
+    }`,
+    payload,
+  );
+  return data.confirmPhoneLink;
 };

@@ -3,7 +3,7 @@ import { gqlRequest } from '@/lib/graphql';
 const GET_SELLERS_QUERY = `
 query GetSellers {
   sellers {
-    id userId type name city phone rating reviewsCount verified listingsCount createdAt
+    id userId type name city phone rating reviewsCount verified phoneVerified listingsCount createdAt
   }
 }
 `;
@@ -11,7 +11,7 @@ query GetSellers {
 const GET_SELLER_QUERY = `
 query GetSeller($id: String!) {
   sellerById(id: $id) {
-    id userId type name city phone rating reviewsCount viewsCount verified listingsCount createdAt
+    id userId type name city phone rating reviewsCount viewsCount verified phoneVerified listingsCount createdAt
   }
 }
 `;
@@ -24,6 +24,7 @@ const mapSeller = (row) => ({
   phone: row.phone ?? null,
   rating: row.rating,
   verified: row.verified,
+  phoneVerified: Boolean(row.phoneVerified),
   type: normalizeSellerType(row.type),
   domain: row.type === 'PARTS_DEALER' ? 'parts' : 'cars',
   hasPublicPage: hasPublicSellerPage(row.type),

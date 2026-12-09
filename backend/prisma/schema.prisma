@@ -96,15 +96,20 @@ enum PromotionOrderStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  fullName     String
-  role         UserRole
+  id              String    @id @default(cuid())
+  /// Null for accounts created by phone + SMS only.
+  email           String?   @unique
+  /// Null for accounts created by phone + SMS that never set a password.
+  passwordHash    String?
+  /// Confirmed phone in E.164 (+994XXXXXXXXX). Only set after an SMS code was entered.
+  phone           String?   @unique
+  phoneVerifiedAt DateTime?
+  fullName        String
+  role            UserRole
   /// Bumped when the password changes; tokens carrying an older value are rejected.
-  tokenVersion Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  tokenVersion    Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   seller          Seller?
   bids            Bid[]
@@ -120,24 +125,26 @@ model User {
 }
 
 model Seller {
-  id           String     @id @default(cuid())
-  userId       String     @unique
-  type         SellerType
-  name         String
-  city         String
-  phone        String?
+  id            String     @id @default(cuid())
+  userId        String     @unique
+  type          SellerType
+  name          String
+  city          String
+  phone         String?
   /// When false the phone number is hidden from public queries
-  showPhone    Boolean    @default(true)
+  showPhone     Boolean    @default(true)
+  /// True while `phone` is the owner's SMS-confirmed number ("Номер подтверждён" badge).
+  phoneVerified Boolean    @default(false)
   /// Contact email for the seller's own use (never shown publicly)
-  contactEmail String?
+  contactEmail  String?
   /// Average of the reviews (0 while there are none), kept in sync by the reviews service
-  rating       Float      @default(0)
-  reviewsCount Int        @default(0)
+  rating        Float      @default(0)
+  reviewsCount  Int        @default(0)
   /// How often the public seller profile was opened.
-  viewsCount   Int        @default(0)
-  verified     Boolean    @default(false)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  viewsCount    Int        @default(0)
+  verified      Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   listings Listing[]
@@ -711,4 +718,32 @@ model AiSearchMiss {
 
   @@index([createdAt])
   @@index([tool, createdAt])
+}
+
+/// One SMS login / phone-link code. Only a hash of the code is stored.
+model PhoneOtp {
+  id         String    @id @default(cuid())
+  /// E.164, e.g. +994501234567
+  phone      String
+  /// LOGIN (sign in / sign up) or LINK (attach the phone to the signed-in account)
+  purpose    String
+  /// For LINK: the account the phone will be attached to.
+  userId     String?
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  ip         String
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+  @@index([ip, createdAt])
+}
+
+/// SMS sent per Baku calendar day, for the site-wide daily cap.
+model SmsUsageDay {
+  /// YYYY-MM-DD in Baku time.
+  day       String   @id
+  sent      Int      @default(0)
+  updatedAt DateTime @updatedAt
 }

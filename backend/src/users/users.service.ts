@@ -82,6 +82,10 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
+    if (!user.passwordHash) {
+      throw new BadRequestException('This account signs in by phone and has no password');
+    }
+
     const isCurrentPasswordValid = await bcrypt.compare(
       input.currentPassword,
       user.passwordHash,

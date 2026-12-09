@@ -106,7 +106,8 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    const isValid = await bcrypt.compare(password, user.passwordHash);
+    // Accounts created by phone have no password and cannot use this login.
+    const isValid = Boolean(user.passwordHash) && (await bcrypt.compare(password, user.passwordHash));
     if (!isValid) {
       throw new UnauthorizedException('Invalid email or password');
     }

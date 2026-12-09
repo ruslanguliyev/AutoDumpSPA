@@ -19,6 +19,10 @@ export class PartSellerObject {
   @Field()
   verified: boolean;
 
+  /** The shown phone is the seller's SMS-confirmed number. */
+  @Field()
+  phoneVerified: boolean;
+
   @Field(() => Float)
   rating: number;
 
