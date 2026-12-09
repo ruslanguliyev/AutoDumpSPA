@@ -13,5 +13,6 @@
   "explain": "Why this price?",
   "explaining": "Working it out…",
   "explainFailed": "Could not explain the estimate. Please try later.",
-  "explainLimit": "Today's limit for explanations is used up."
+  "explainLimit": "Today's limit for explanations is used up.",
+  "filterBelowMarket": "Price below market"
 }

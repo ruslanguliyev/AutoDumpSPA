@@ -15,6 +15,7 @@ export const FILTER_DEFAULTS: FiltersByDomain = {
     currency: 'EUR',
     isCredit: false,
     isBarter: false,
+    belowMarket: false,
     condition: 'all',
     registration: '',
     region: 'europe',

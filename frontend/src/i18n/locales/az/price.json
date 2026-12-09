@@ -13,5 +13,6 @@
   "explain": "Niyə belə qiymət?",
   "explaining": "Hesablanır…",
   "explainFailed": "Qiymətləndirməni izah etmək alınmadı. Bir az sonra yenidən cəhd edin.",
-  "explainLimit": "Bugünkü izah limiti bitib."
+  "explainLimit": "Bugünkü izah limiti bitib.",
+  "filterBelowMarket": "Qiymət bazardan aşağı"
 }

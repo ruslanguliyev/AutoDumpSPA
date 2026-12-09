@@ -10,7 +10,7 @@ query Vehicles($filter: VehiclesFilterInput) {
       engineVolume power drive condition color vehicleType bodyType
       purpose rental { deposit minDays maxDays kmPerDay minDriverAge }
       price currency location description translations imageUrls
-      isHot isCreditAvailable isBarterAvailable
+      isHot isCreditAvailable isBarterAvailable marketVerdict
       hasDamage isRepainted wasInAccident
       ownersCount seatsCount marketRegion
       seller { id name type hasPublicPage verified rating city phone logo }
@@ -28,7 +28,7 @@ query VehicleById($id: String!) {
     engineVolume power drive condition color vehicleType bodyType
     purpose rental { deposit minDays maxDays kmPerDay minDriverAge }
     price currency location description translations imageUrls
-    isHot isCreditAvailable isBarterAvailable
+    isHot isCreditAvailable isBarterAvailable marketVerdict
     hasDamage isRepainted wasInAccident
     ownersCount seatsCount marketRegion
     seller { id name type hasPublicPage verified rating city phone logo }
@@ -68,6 +68,7 @@ const mapVehicle = (row) => ({
   isHot: row.isHot ?? false,
   isCreditAvailable: row.isCreditAvailable ?? false,
   isBarterAvailable: row.isBarterAvailable ?? false,
+  marketVerdict: row.marketVerdict ?? null,
   hasDamage: row.hasDamage ?? false,
   isRepainted: row.isRepainted ?? false,
   wasInAccident: row.wasInAccident ?? false,
@@ -177,7 +178,7 @@ query PromotedVehicles($tier: PromotionTier, $limit: Int) {
     id brand model version year mileage fuel transmission
     engineVolume power drive condition color vehicleType bodyType
     purpose     price currency location imageUrls
-    isHot isCreditAvailable isBarterAvailable
+    isHot isCreditAvailable isBarterAvailable marketVerdict
     hasDamage isRepainted wasInAccident
     ownersCount seatsCount marketRegion
     seller { id name type hasPublicPage verified rating city phone logo }

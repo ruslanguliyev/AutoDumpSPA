@@ -33,6 +33,7 @@ const normalizeFilters = (filters) => ({
   currency: filters.currency || 'EUR',
   isCredit: Boolean(filters.isCredit),
   isBarter: Boolean(filters.isBarter),
+  belowMarket: Boolean(filters.belowMarket),
   condition: normalizeString(filters.condition || 'all') || 'all',
   registration: filters.registration || '',
   region: normalizeString(filters.region),

@@ -18,7 +18,7 @@ const uiLanguage = (language: string): AiLanguageCode => {
 
 // Neutral on purpose: red is for errors only, and promo colours are for paid placement.
 const verdictClass: Record<PriceVerdict, string> = {
-  BELOW: 'border-success text-success',
+  BELOW: 'border-success bg-card text-success',
   FAIR: 'border-border bg-card text-foreground',
   ABOVE: 'border-border bg-card text-foreground',
 };

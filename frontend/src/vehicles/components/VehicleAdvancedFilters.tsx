@@ -295,6 +295,7 @@ const VehicleAdvancedFilters = ({
   const showCurrency = !isHidden('currency');
   const showCredit = !isHidden('isCredit');
   const showBarter = !isHidden('isBarter');
+  const showBelowMarket = !isHidden('belowMarket') && !isHidden('isBarter');
   const showVehicleType = !isHidden('vehicleType');
   const showYearFrom = !isHidden('yearFrom');
   const showYearTo = !isHidden('yearTo');
@@ -418,6 +419,7 @@ const VehicleAdvancedFilters = ({
       showCurrency ||
       showCredit ||
       showBarter ||
+      showBelowMarket ||
       showVehicleType ? (
         <div className="vehicle-advanced-filters__row">
           {showPriceFrom ? (
@@ -466,6 +468,15 @@ const VehicleAdvancedFilters = ({
                 checked={Boolean(filters.isBarter)}
                 onChange={(value) => setFilter('cars', 'isBarter', value)}
                 label={t('filter.barter')}
+              />
+            </Field>
+          ) : null}
+          {showBelowMarket ? (
+            <Field>
+              <ToggleFilter
+                checked={Boolean(filters.belowMarket)}
+                onChange={(value) => setFilter('cars', 'belowMarket', value)}
+                label={t('price:filterBelowMarket')}
               />
             </Field>
           ) : null}
