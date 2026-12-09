@@ -5,14 +5,26 @@
     "youMayAlsoLike": "Вам также может понравиться",
     "featuredVehicles": "Избранные автомобили",
     "topAutoServices": "Лучшие автосервисы",
-    "topSpecialists": "Лучшие специалисты"
+    "topSpecialists": "Лучшие специалисты",
+    "parts": "Запчасти"
   },
   "common": {
     "viewAll": "Смотреть все",
     "seeMore": "Показать ещё",
     "viewInventory": "Смотреть каталог",
     "findServices": "Найти сервисы",
-    "findSpecialists": "Найти специалистов"
+    "findSpecialists": "Найти специалистов",
+    "allParts": "Все запчасти"
+  },
+  "search": {
+    "title": "Найдите запчасть или мастера",
+    "parts": "Запчасти",
+    "specialists": "Мастера",
+    "partsLabel": "Название запчасти или OEM-номер",
+    "partsPlaceholder": "Например, тормозные колодки или 04465-33450",
+    "submit": "Найти",
+    "specialistsHint": "Что нужно сделать с машиной?",
+    "allSpecialists": "Все мастера"
   },
   "categories": {
     "brakeRotors": "Тормозные диски",
