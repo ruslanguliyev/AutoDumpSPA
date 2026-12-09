@@ -1,0 +1,20 @@
+{
+  "title": "Рыночная цена",
+  "range": "Обычно {{low}} – {{high}} {{currency}}",
+  "basis_one": "По {{count}} похожему объявлению на azavto.az.",
+  "basis_few": "По {{count}} похожим объявлениям на azavto.az.",
+  "basis_many": "По {{count}} похожим объявлениям на azavto.az.",
+  "basis_other": "По {{count}} похожим объявлениям на azavto.az.",
+  "sellerHint": "Это подсказка, цену решаете вы.",
+  "notEnoughData": "Мало похожих объявлений, чтобы оценить цену.",
+  "verdict": {
+    "BELOW": "Ниже рынка",
+    "FAIR": "В рынке",
+    "ABOVE": "Выше рынка"
+  },
+  "explain": "Почему такая цена?",
+  "explaining": "Считаем…",
+  "explainFailed": "Не получилось объяснить оценку. Попробуйте позже.",
+  "explainLimit": "Лимит объяснений на сегодня исчерпан.",
+  "filterBelowMarket": "Цена ниже рынка"
+}

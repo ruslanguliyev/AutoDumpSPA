@@ -92,6 +92,7 @@ export function filterAutosCatalog(vehicles, filters) {
     if (filters.isBarter && !car.isBarterAvailable) return false;
 
     if (filters.isUrgent && !car.isUrgent) return false;
+    if (filters.belowMarket && car.marketVerdict !== 'BELOW') return false;
 
     if (fuel.length && !fuel.includes(normalize(car.fuel))) return false;
 

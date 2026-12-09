@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { useAddItemStore } from '@/features/addItem/store/useAddItemStore';
+import { WizardMarketPrice } from '@/features/priceEstimate/WizardMarketPrice';
 
 const BARTER_SURCHARGES = ['none', 'seller', 'buyer', 'either'] as const;
 
@@ -62,6 +63,8 @@ const PricingStep = () => {
           </select>
         </div>
       </div>
+
+      <WizardMarketPrice draft={draft} />
 
       <div className={`mt-4 grid gap-4 md:grid-cols-2 ${draft.purpose === 'RENT' ? 'hidden' : ''}`}>
         <label className="flex items-center gap-3 rounded-xl border border-border bg-muted/30 px-3 py-3 text-sm">

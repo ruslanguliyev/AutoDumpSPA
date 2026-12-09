@@ -21,6 +21,7 @@ import { useTrackView } from '@/features/promotions/hooks/usePromotions';
 
 import { VehicleDetailGallery } from './VehicleDetailGallery';
 import { VehicleDetailSummary } from './VehicleDetailSummary';
+import { VehicleMarketPrice } from '@/features/priceEstimate/VehicleMarketPrice';
 import { VehicleDetailSpecs } from './VehicleDetailSpecs';
 import { VehicleDetailMechanics } from './VehicleDetailMechanics';
 import { VehicleDetailSellerSidebar } from './VehicleDetailSellerSidebar';
@@ -141,6 +142,7 @@ export default function VehicleDetail() {
               barterWish={car.barterWish ?? null}
               barterSurcharge={car.barterSurcharge ?? null}
             />
+            {!isRent ? <VehicleMarketPrice vehicleId={car.id} /> : null}
             <VehicleDetailSpecs car={car} />
             <VehicleDetailMechanics
               specialists={topSpecialists}

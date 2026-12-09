@@ -10,7 +10,7 @@ query Vehicles($filter: VehiclesFilterInput) {
       engineVolume power drive condition color vehicleType bodyType
       purpose rental { deposit minDays maxDays kmPerDay minDriverAge }
       price currency location description translations imageUrls
-      isHot isCreditAvailable isBarterAvailable barterWish barterSurcharge isUrgent
+      isHot isCreditAvailable isBarterAvailable barterWish barterSurcharge isUrgent marketVerdict
       hasDamage isRepainted wasInAccident
       ownersCount seatsCount marketRegion
       seller { id name type hasPublicPage verified phoneVerified rating city phone logo }
@@ -28,7 +28,7 @@ query VehicleById($id: String!) {
     engineVolume power drive condition color vehicleType bodyType
     purpose rental { deposit minDays maxDays kmPerDay minDriverAge }
     price currency location description translations imageUrls
-    isHot isCreditAvailable isBarterAvailable barterWish barterSurcharge isUrgent
+    isHot isCreditAvailable isBarterAvailable barterWish barterSurcharge isUrgent marketVerdict
     hasDamage isRepainted wasInAccident
     ownersCount seatsCount marketRegion
     seller { id name type hasPublicPage verified phoneVerified rating city phone logo }
@@ -71,6 +71,7 @@ const mapVehicle = (row) => ({
   barterWish: row.barterWish ?? null,
   barterSurcharge: row.barterSurcharge ?? null,
   isUrgent: row.isUrgent ?? false,
+  marketVerdict: row.marketVerdict ?? null,
   hasDamage: row.hasDamage ?? false,
   isRepainted: row.isRepainted ?? false,
   wasInAccident: row.wasInAccident ?? false,
@@ -180,7 +181,7 @@ query PromotedVehicles($tier: PromotionTier, $limit: Int) {
     id brand model version year mileage fuel transmission
     engineVolume power drive condition color vehicleType bodyType
     purpose     price currency location imageUrls
-    isHot isCreditAvailable isBarterAvailable barterWish barterSurcharge isUrgent
+    isHot isCreditAvailable isBarterAvailable barterWish barterSurcharge isUrgent marketVerdict
     hasDamage isRepainted wasInAccident
     ownersCount seatsCount marketRegion
     seller { id name type hasPublicPage verified phoneVerified rating city phone logo }

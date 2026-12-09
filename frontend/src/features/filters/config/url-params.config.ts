@@ -62,6 +62,7 @@ export const URL_PARAMS_CONFIG: Record<FilterDomain, FiltersUrlSyncConfig> = {
       { param: 'transmission', key: 'transmission', parse: parseCommaSeparated },
       { param: 'barter', key: 'isBarter', parse: parseFlag, serialize: serializeFlag },
       { param: 'urgent', key: 'isUrgent', parse: parseFlag, serialize: serializeFlag },
+      { param: 'belowMarket', key: 'belowMarket', parse: parseFlag, serialize: serializeFlag },
     ],
   },
 

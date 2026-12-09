@@ -13,6 +13,7 @@ import { ListingPhoto } from '@/shared/ui/ListingImagePlaceholder';
 import { PromotionBadge } from '@/features/promotions/components/PromotionBadge';
 import { CardWrapper } from '@/shared/ui/CardWrapper';
 import { Badge } from '@/shared/ui/Badge';
+import { PriceVerdictBadge } from '@/features/priceEstimate/MarketPrice';
 import { Chip } from '@/shared/ui/Chip';
 import { FavoriteButton } from '@/shared/ui/FavoriteButton';
 import Button from '@/shared/ui/button';
@@ -76,6 +77,7 @@ function CatalogAutoCard({ car, variant = 'sale' }) {
                     {car.isHot ? <Badge variant="hot">{t('card.hot')}</Badge> : null}
                     {!isRent && car.isUrgent ? <Badge variant="urgent">{t('card.urgent')}</Badge> : null}
                     {!isRent && car.isBarterAvailable ? <Badge variant="barter">{t('card.barter')}</Badge> : null}
+                    {!isRent && car.marketVerdict === 'BELOW' ? <PriceVerdictBadge verdict="BELOW" /> : null}
                 </div>
 
                 <FavoriteButton
@@ -222,6 +224,7 @@ function SellerStockCard({ car, variant = 'sale' }) {
                     {car.isHot ? <Badge variant="hot">{t('card.hot')}</Badge> : null}
                     {!isRent && car.isUrgent ? <Badge variant="urgent">{t('card.urgent')}</Badge> : null}
                     {!isRent && car.isBarterAvailable ? <Badge variant="barter">{t('card.barter')}</Badge> : null}
+                    {!isRent && car.marketVerdict === 'BELOW' ? <PriceVerdictBadge verdict="BELOW" /> : null}
                 </div>
 
                 <FavoriteButton

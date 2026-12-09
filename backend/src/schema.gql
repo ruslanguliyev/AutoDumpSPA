@@ -344,6 +344,12 @@ enum DescriptionTone {
   SHORT
 }
 
+input ExplainPriceInput {
+  car: PriceEstimateInput
+  language: AiLanguage!
+  vehicleId: String
+}
+
 type FavoriteItemObject {
   createdAt: DateTime!
   currency: String
@@ -476,6 +482,7 @@ type Mutation {
   deleteService(id: String!): Boolean!
   deleteVehicle(id: String!): Boolean!
   dismissReport(id: String!): Boolean!
+  explainPriceEstimate(input: ExplainPriceInput!): String!
   finishAuction(id: String!): AuctionObject!
   generateListingDescription(input: GenerateListingDescriptionInput!): GenerateListingDescriptionResult!
   grantPromotion(days: Int!, targetId: String!, targetType: PromotionTarget!, tier: PromotionTier!): Boolean!
@@ -636,6 +643,39 @@ input PlaceBidInput {
   auctionId: String!
 }
 
+type PriceEstimate {
+  currency: String!
+  high: Int
+  low: Int
+  median: Int
+  sampleSize: Int!
+  status: PriceEstimateStatus!
+  verdict: PriceVerdict
+}
+
+input PriceEstimateInput {
+  brand: String!
+  currency: String = "AZN"
+  engineVolume: Float
+  fuel: String
+  mileage: Int
+  model: String!
+  price: Float
+  transmission: String
+  year: Int!
+}
+
+enum PriceEstimateStatus {
+  NOT_ENOUGH_DATA
+  OK
+}
+
+enum PriceVerdict {
+  ABOVE
+  BELOW
+  FAIR
+}
+
 type PromotionObject {
   active: Boolean!
   amount: Int!
@@ -749,6 +789,7 @@ type Query {
   parts(filter: PartsFilterInput): PaginatedParts!
   pendingAppointmentsCount: Int!
   pendingRentalRequestsCount: Int!
+  priceEstimate(input: PriceEstimateInput!): PriceEstimate!
   promotedParts(limit: Int, tier: PromotionTier): [PartObject!]!
   promotedServiceCenters(limit: Int, tier: PromotionTier): [ServiceCenterObject!]!
   promotedSpecialists(limit: Int, tier: PromotionTier): [SpecialistObject!]!
@@ -773,6 +814,7 @@ type Query {
   unreadInquiriesCount: Int!
   vehicleById(id: String!): VehicleObject!
   vehicleByListing(listingId: String!): VehicleObject
+  vehiclePriceEstimate(vehicleId: String!): PriceEstimate
   vehicles(filter: VehiclesFilterInput): PaginatedVehicles!
 }
 
@@ -1228,6 +1270,7 @@ type VehicleObject {
   listingId: String!
   location: String
   marketRegion: String
+  marketVerdict: String
   mileage: Int!
   model: String!
   ownersCount: Int!
@@ -1265,6 +1308,7 @@ type VehicleSellerObject {
 input VehiclesFilterInput {
   availableFrom: String
   availableTo: String
+  belowMarket: Boolean
   brand: String
   condition: String
   fuel: String
