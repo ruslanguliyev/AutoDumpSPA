@@ -165,6 +165,28 @@ input ChangePasswordInput {
   newPassword: String!
 }
 
+type ChatMessageObject {
+  body: String!
+  conversationId: String!
+  createdAt: DateTime!
+  id: ID!
+  mine: Boolean!
+  read: Boolean!
+  senderId: String!
+}
+
+type ConversationObject {
+  id: ID!
+  lastMessage: ChatMessageObject
+  lastMessageAt: DateTime!
+  listingId: String!
+  listingPurpose: String!
+  listingTitle: String!
+  otherName: String!
+  role: String!
+  unreadCount: Int!
+}
+
 input CreateAuctionInput {
   endTime: DateTime!
   listingId: String!
@@ -474,6 +496,7 @@ type Mutation {
   generateListingDescription(input: GenerateListingDescriptionInput!): GenerateListingDescriptionResult!
   grantPromotion(days: Int!, targetId: String!, targetType: PromotionTarget!, tier: PromotionTier!): Boolean!
   login(email: String!, password: String!): AuthPayload!
+  markConversationRead(conversationId: String!): Boolean!
   markInquiryRead(id: String!): InquiryObject!
   parseVehicleSearchQuery(language: AiLanguage!, query: String!): ParsedVehicleSearch!
   placeBid(input: PlaceBidInput!): BidObject!
@@ -485,9 +508,11 @@ type Mutation {
   requestAppointment(input: RequestAppointmentInput!): AppointmentObject!
   requestRental(input: RequestRentalInput!): RentalBookingObject!
   revokePromotion(id: String!): Boolean!
+  sendChatMessage(input: SendChatMessageInput!): ChatMessageObject!
   setProfileVerified(targetId: String!, targetType: ReviewTargetType!, verified: Boolean!): Boolean!
   setRentalTerms(input: RentalTermsInput!, listingId: String!): Boolean!
   startAuction(id: String!): AuctionObject!
+  startConversation(input: StartConversationInput!): ConversationObject!
   submitReview(input: SubmitReviewInput!): ReviewObject!
   syncFavorites(items: [FavoriteRefInput!]!): Int!
   trackPromotionContact(targetId: String!, targetType: PromotionTarget!): Boolean!
@@ -711,6 +736,9 @@ type Query {
   auction(id: String!): AuctionObject!
   auctionByListing(listingId: String!): AuctionObject
   bidsByAuction(auctionId: String!): [BidObject!]!
+  chatUnreadCount: Int!
+  conversation(id: String!): ConversationObject!
+  conversationMessages(before: String, conversationId: String!, limit: Int! = 50): [ChatMessageObject!]!
   hello: String!
   imagesByListing(listingId: String!): [ImageObject!]!
   incomingAppointments: [AppointmentObject!]!
@@ -720,6 +748,7 @@ type Query {
   me: UserObject!
   myAppointments: [AppointmentObject!]!
   myBids: [BidObject!]!
+  myConversations: [ConversationObject!]!
   myFavorites: [FavoriteItemObject!]!
   myListings(status: ListingStatus): [MyListingObject!]!
   myPromotions: [PromotionObject!]!
@@ -916,6 +945,11 @@ enum SellerType {
   PRIVATE
 }
 
+input SendChatMessageInput {
+  body: String!
+  conversationId: String!
+}
+
 type ServiceCenterObject {
   address: String
   categories: [String!]!
@@ -1017,6 +1051,11 @@ input SpecialistsFilterInput {
   minRating: Float
   skills: [String!]
   specializations: [String!]
+}
+
+input StartConversationInput {
+  body: String!
+  listingId: String!
 }
 
 input SubmitReviewInput {
