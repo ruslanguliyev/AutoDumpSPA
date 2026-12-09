@@ -7,7 +7,8 @@ import PartCard from '@/parts/components/PartCard/PartCard';
 import SectionHeader from '@/shared/ui/SectionHeader';
 import Skeleton from '@/shared/ui/Skeleton';
 
-const RECOMMENDED_LIMIT = 4;
+/** Parts lead the home page with masters: two rows on desktop, a swipe row on phones. */
+const RECOMMENDED_LIMIT = 8;
 
 const useRecommendedParts = () => {
   return useQuery({
@@ -30,9 +31,9 @@ const YouMayAlsoLike = () => {
   if (isLoading) {
     return (
       <section className="py-8">
-        <SectionHeader title={t('sections.youMayAlsoLike', 'You May Also Like')} />
+        <SectionHeader title={t('sections.parts', 'Parts')} />
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: RECOMMENDED_LIMIT }).map((_, i) => (
+          {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-[320px] w-full" />
           ))}
         </div>
@@ -47,13 +48,15 @@ const YouMayAlsoLike = () => {
   return (
     <section className="py-8">
       <SectionHeader
-        title={t('sections.youMayAlsoLike', 'You May Also Like')}
-        linkText={t('common.seeMore', 'See More')}
+        title={t('sections.parts', 'Parts')}
+        linkText={t('common.allParts', 'All parts')}
         linkHref="/parts"
       />
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] sm:grid sm:overflow-visible sm:pb-0 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {recommendedParts.map((part) => (
-          <PartCard key={part.id} part={part} />
+          <div key={part.id} className="w-[62%] shrink-0 snap-start sm:w-auto">
+            <PartCard part={part} />
+          </div>
         ))}
       </div>
     </section>
