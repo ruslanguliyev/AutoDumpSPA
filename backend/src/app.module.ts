@@ -29,6 +29,7 @@ import { PromotionsModule } from './promotions/promotions.module';
 import { AiModule } from './ai/ai.module';
 import { PhoneAuthModule } from './phone-auth/phone-auth.module';
 import { PriceEstimateModule } from './price-estimate/price-estimate.module';
+import { ChatModule } from './chat/chat.module';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { ViewsModule } from './common/views/views.module';
@@ -70,6 +71,7 @@ import { ViewsModule } from './common/views/views.module';
     PromotionsModule,
     AiModule,
     PriceEstimateModule,
+    ChatModule,
   ],
   controllers: [HealthController],
   providers: [AppResolver, AppService],

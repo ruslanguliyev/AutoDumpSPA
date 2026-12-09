@@ -122,6 +122,9 @@ model User {
   reviews         Review[]
   appointments    Appointment[]
   promotionOrders PromotionOrder[]
+  chatsAsBuyer    Conversation[]   @relation("ChatBuyer")
+  chatsAsSeller   Conversation[]   @relation("ChatSeller")
+  chatMessages    ChatMessage[]
 }
 
 model Seller {
@@ -187,6 +190,7 @@ model Listing {
   rentalBlocks    RentalBlock[]
   promotions      Promotion[]
   promotionOrders PromotionOrder[]
+  conversations   Conversation[]
 
   @@index([status, promotionRank, bumpedAt])
 }
@@ -750,6 +754,8 @@ model SmsUsageDay {
   day       String   @id
   sent      Int      @default(0)
   updatedAt DateTime @updatedAt
+}
+
 /// Every market price estimate we showed, with the asking price at that moment, so the
 /// estimate can later be checked against what the car actually sold for.
 model PriceEstimateLog {
@@ -774,4 +780,41 @@ model PriceEstimateLog {
 
   @@index([vehicleId, createdAt])
   @@index([brand, model, createdAt])
+}
+
+/// A buyer's private chat with the seller about one listing. One per listing and buyer.
+model Conversation {
+  id            String    @id @default(cuid())
+  listingId     String
+  buyerId       String
+  /// The seller's user account (Seller.userId) at the time the chat started.
+  sellerUserId  String
+  createdAt     DateTime  @default(now())
+  /// Moves with every message; the inbox sorts by it.
+  lastMessageAt DateTime  @default(now())
+  /// Everything sent before these moments counts as read by that side.
+  buyerReadAt   DateTime?
+  sellerReadAt  DateTime?
+
+  listing  Listing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyer    User          @relation("ChatBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  seller   User          @relation("ChatSeller", fields: [sellerUserId], references: [id], onDelete: Cascade)
+  messages ChatMessage[]
+
+  @@unique([listingId, buyerId])
+  @@index([buyerId, lastMessageAt])
+  @@index([sellerUserId, lastMessageAt])
+}
+
+model ChatMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  senderId       String
+  body           String
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
 }
