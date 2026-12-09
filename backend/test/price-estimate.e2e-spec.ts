@@ -1,3 +1,4 @@
+import { PriceEstimateService } from '../src/price-estimate/price-estimate.service';
 import { createTestContext, TestContext } from './helpers';
 
 const ESTIMATE = `query($i: PriceEstimateInput!) {
@@ -92,5 +93,34 @@ describe('Market price estimate (e2e)', () => {
       { i: { vehicleId: targetId, language: 'RU' } },
     );
     expect(explain.errors?.[0].message).toBe('UNAVAILABLE');
+  });
+
+  it('stores verdicts for the catalogue and filters cars below market', async () => {
+    const prices = ctx.app.get(PriceEstimateService);
+    const changed = await prices.refreshVerdicts();
+    expect(changed).toBeGreaterThan(0);
+    // A second run with nothing new changes nothing.
+    await expect(prices.refreshVerdicts()).resolves.toBe(0);
+
+    const res = await ctx.gql(`query { vehicles(filter: { belowMarket: true, limit: 50 }) { items { id marketVerdict } total } }`);
+    const items = res.data.vehicles.items as Array<{ id: string; marketVerdict: string }>;
+    expect(items.map((item) => item.id)).toContain(targetId);
+    expect(items.every((item) => item.marketVerdict === 'BELOW')).toBe(true);
+    // The USD car (28 900 AZN) is the dearest Elantra: above market, so not in the list.
+    const dear = await ctx.prisma.vehicle.findFirstOrThrow({ where: { currency: 'USD' } });
+    expect(dear.marketVerdict).toBe('ABOVE');
+    expect(items.map((item) => item.id)).not.toContain(dear.id);
+
+    const detail = await ctx.gql(`query($id: String!) { vehicleById(id: $id) { marketVerdict } }`, { id: targetId });
+    expect(detail.data.vehicleById.marketVerdict).toBe('BELOW');
+  });
+
+  it('logs the final price when the listing is marked sold', async () => {
+    const vehicle = await ctx.prisma.vehicle.findUniqueOrThrow({ where: { id: targetId } });
+    const closed = await ctx.gql(`mutation($id: String!) { closeListing(id: $id) { status } }`, { id: vehicle.listingId }, token);
+    expect(closed.data.closeListing.status).toBe('SOLD');
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const sold = await ctx.prisma.priceEstimateLog.findMany({ where: { vehicleId: targetId, status: 'SOLD' } });
+    expect(sold).toEqual([expect.objectContaining({ askingAzn: 18_000, verdict: 'BELOW' })]);
   });
 });

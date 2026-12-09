@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ListingPurpose, ListingStatus } from '@prisma/client';
+import { ListingPurpose, ListingStatus, Prisma } from '@prisma/client';
 import { GraphQLError } from 'graphql';
 
 import { AiService } from '../ai/ai.service';
@@ -23,6 +23,8 @@ import { PriceEstimate, PriceEstimateInput, PriceEstimateStatus, PriceVerdict } 
 const LOOKBACK_MS = 365 * 24 * 60 * 60 * 1000;
 /** Upper bound on rows read for one estimate. */
 const POOL_LIMIT = 500;
+/** Upper bound for the whole-catalogue refresh. */
+const POOL_LIMIT_ALL = 50_000;
 /** One log row per car and asking price per day is enough to measure accuracy later. */
 const LOG_EVERY_MS = 24 * 60 * 60 * 1000;
 
@@ -32,10 +34,15 @@ const positive = (value: unknown, fallback: number) => {
 };
 
 type Target = CarFacts & { askingAzn: number | null; vehicleId: string | null };
+type PoolRow = Comparable & { id: string };
+
+const modelKey = (brand: string, model: string) => `${brand.trim().toLowerCase()}|${model.trim().toLowerCase()}`;
 
 @Injectable()
 export class PriceEstimateService {
   private readonly logger = new Logger(PriceEstimateService.name);
+  /** Log writes in progress, so two quick page views do not both write a row. */
+  private readonly logging = new Set<string>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -67,10 +74,71 @@ export class PriceEstimateService {
     const target = await this.vehicleTarget(vehicleId);
     if (!target) return null;
     const estimate = await this.estimate(target);
-    void this.log(target, estimate).catch((error: unknown) =>
+    void Promise.all([this.log(target, estimate), this.storeVerdict(vehicleId, estimate)]).catch((error: unknown) =>
       this.logger.warn(`price estimate log failed: ${error instanceof Error ? error.message : String(error)}`),
     );
     return this.present(estimate);
+  }
+
+  /**
+   * Recomputes the stored verdict of every car for sale, so the catalogue can filter and badge
+   * by it without estimating each card. One read of the pool, estimates in memory.
+   * Returns how many cars changed.
+   */
+  async refreshVerdicts(now = Date.now()): Promise<number> {
+    const pool = await this.loadPool({}, now);
+    const targets = await this.prisma.vehicle.findMany({
+      where: { listing: { purpose: ListingPurpose.SALE, status: ListingStatus.ACTIVE } },
+      select: {
+        id: true, brand: true, model: true, year: true, mileage: true, fuel: true, transmission: true,
+        engineVolume: true, price: true, currency: true, marketVerdict: true, listing: { select: { price: true } },
+      },
+    });
+    const byModel = new Map<string, PoolRow[]>();
+    for (const row of pool) {
+      const key = modelKey(row.brand, row.model);
+      byModel.set(key, [...(byModel.get(key) ?? []), row]);
+    }
+    const min = this.minComparables();
+    const rates = this.rates();
+    let changed = 0;
+    for (const target of targets) {
+      const candidates = (byModel.get(modelKey(target.brand, target.model)) ?? []).filter((row) => row.id !== target.id);
+      const askingAzn = toAzn(Number(target.price ?? target.listing.price), target.currency, rates);
+      const estimate = estimateMarketPrice(target, candidates, askingAzn, min);
+      const verdict = estimate.status === 'OK' ? estimate.verdict : null;
+      if (verdict === target.marketVerdict) continue;
+      await this.prisma.vehicle.update({
+        where: { id: target.id },
+        data: { marketVerdict: verdict, marketCheckedAt: new Date(now) },
+      });
+      changed += 1;
+    }
+    return changed;
+  }
+
+  /** Records the final asking price when a listing is marked sold, to measure accuracy later. */
+  async logSold(listingId: string): Promise<void> {
+    const vehicles = await this.prisma.vehicle.findMany({
+      where: { listingId, listing: { purpose: ListingPurpose.SALE } },
+      include: { listing: { select: { price: true } } },
+    });
+    for (const row of vehicles) {
+      const askingAzn = toAzn(Number(row.price ?? row.listing.price), row.currency, this.rates());
+      await this.prisma.priceEstimateLog.create({
+        data: {
+          vehicleId: row.id,
+          brand: row.brand,
+          model: row.model,
+          year: row.year,
+          mileage: row.mileage,
+          status: 'SOLD',
+          sampleSize: 0,
+          askingAzn: askingAzn == null ? null : Math.round(askingAzn),
+          verdict: row.marketVerdict,
+        },
+      });
+    }
   }
 
   /** A short AI explanation of the estimate. Throws NOT_ENOUGH_DATA when there is nothing to explain. */
@@ -152,19 +220,31 @@ export class PriceEstimateService {
   }
 
   private async estimate(target: Target): Promise<MarketEstimate> {
-    const rows = await this.prisma.vehicle.findMany({
-      where: {
+    const pool = await this.loadPool(
+      {
         brand: { equals: target.brand, mode: 'insensitive' },
         model: { equals: target.model, mode: 'insensitive' },
         year: { gte: target.year - YEAR_SPREAD, lte: target.year + YEAR_SPREAD },
         ...(target.vehicleId ? { id: { not: target.vehicleId } } : {}),
+      },
+      Date.now(),
+    );
+    return estimateMarketPrice(target, pool, target.askingAzn, this.minComparables());
+  }
+
+  /** Cars for sale (live or sold within the last year) with prices in AZN. */
+  private async loadPool(where: Prisma.VehicleWhereInput, now: number): Promise<PoolRow[]> {
+    const rows = await this.prisma.vehicle.findMany({
+      where: {
+        ...where,
         listing: {
           purpose: ListingPurpose.SALE,
           status: { in: [ListingStatus.ACTIVE, ListingStatus.SOLD] },
-          updatedAt: { gte: new Date(Date.now() - LOOKBACK_MS) },
+          updatedAt: { gte: new Date(now - LOOKBACK_MS) },
         },
       },
       select: {
+        id: true,
         brand: true,
         model: true,
         year: true,
@@ -177,14 +257,15 @@ export class PriceEstimateService {
         listing: { select: { price: true } },
       },
       orderBy: { listing: { updatedAt: 'desc' } },
-      take: POOL_LIMIT,
+      take: where.brand ? POOL_LIMIT : POOL_LIMIT_ALL,
     });
     const rates = this.rates();
-    const pool: Comparable[] = [];
+    const pool: PoolRow[] = [];
     for (const row of rows) {
       const priceAzn = toAzn(Number(row.price ?? row.listing.price), row.currency, rates);
       if (priceAzn == null) continue;
       pool.push({
+        id: row.id,
         brand: row.brand,
         model: row.model,
         year: row.year,
@@ -195,7 +276,15 @@ export class PriceEstimateService {
         priceAzn,
       });
     }
-    return estimateMarketPrice(target, pool, target.askingAzn, this.minComparables());
+    return pool;
+  }
+
+  private async storeVerdict(vehicleId: string, estimate: MarketEstimate): Promise<void> {
+    const verdict = estimate.status === 'OK' ? estimate.verdict : null;
+    await this.prisma.vehicle.update({
+      where: { id: vehicleId },
+      data: { marketVerdict: verdict, marketCheckedAt: new Date() },
+    });
   }
 
   private present(estimate: MarketEstimate): PriceEstimate {
@@ -223,6 +312,17 @@ export class PriceEstimateService {
 
   private async log(target: Target, estimate: MarketEstimate): Promise<void> {
     const askingAzn = target.askingAzn == null ? null : Math.round(target.askingAzn);
+    const key = `${target.vehicleId}:${askingAzn}`;
+    if (this.logging.has(key)) return;
+    this.logging.add(key);
+    try {
+      await this.writeLog(target, estimate, askingAzn);
+    } finally {
+      this.logging.delete(key);
+    }
+  }
+
+  private async writeLog(target: Target, estimate: MarketEstimate, askingAzn: number | null): Promise<void> {
     const recent = await this.prisma.priceEstimateLog.findFirst({
       where: { vehicleId: target.vehicleId, askingAzn, createdAt: { gte: new Date(Date.now() - LOG_EVERY_MS) } },
       select: { id: true },

@@ -223,10 +223,14 @@ model Vehicle {
   marketRegion      String?
   /// Description in az/ru/en, made by AI when the listing goes live; see src/translations.
   translations      Json?
+  /// BELOW, FAIR or ABOVE against similar listings (src/price-estimate); null when there is too little data.
+  marketVerdict     String?
+  marketCheckedAt   DateTime?
 
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@index([vin])
+  @@index([marketVerdict])
 }
 
 model Part {

@@ -23,6 +23,7 @@ import {
 import { assertDescriptionWithinLimit } from './description-limit';
 import { PartTranslationService } from '../translations/part-translation.service';
 import { TextTranslationService } from '../translations/text-translation.service';
+import { PriceEstimateService } from '../price-estimate/price-estimate.service';
 
 @Injectable()
 export class ListingsService {
@@ -31,6 +32,7 @@ export class ListingsService {
     private readonly sellersService: SellersService,
     private readonly partTranslations: PartTranslationService,
     private readonly textTranslations: TextTranslationService,
+    private readonly prices: PriceEstimateService,
   ) {}
 
   async createListing(userId: string, input: CreateListingInput) {
@@ -115,6 +117,8 @@ export class ListingsService {
       where: { id: listing.id },
       data: { status: ListingStatus.SOLD },
     });
+    // The final asking price, to check the market estimates against later.
+    void this.prices.logSold(listing.id).catch(() => undefined);
     return this.toListingObject(updated);
   }
 

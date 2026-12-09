@@ -173,6 +173,10 @@ export class VehicleObject {
   @Field({ nullable: true })
   marketRegion: string | null;
 
+  /** BELOW, FAIR or ABOVE against similar cars for sale; null for rentals and with too little data. */
+  @Field({ nullable: true })
+  marketVerdict: string | null;
+
   @Field(() => VehicleSellerObject, { nullable: true })
   seller: VehicleSellerObject | null;
 
@@ -247,6 +251,10 @@ export class VehiclesFilterInput {
 
   @Field({ nullable: true })
   location?: string;
+
+  /** Only cars priced below similar listings. */
+  @Field({ nullable: true })
+  belowMarket?: boolean;
 
   @Field(() => Int, { nullable: true })
   limit?: number;
