@@ -131,6 +131,7 @@ export class VehiclesService {
       ownersCount: row.ownersCount,
       seatsCount: row.seatsCount,
       marketRegion: row.marketRegion,
+      marketVerdict: row.listing.purpose === 'SALE' ? row.marketVerdict ?? null : null,
       purpose: row.listing.purpose,
       rental: row.listing.rentalTerms
         ? {
@@ -253,6 +254,9 @@ export class VehiclesService {
     }
     if (Object.keys(priceFilter).length > 0) {
       where.price = priceFilter;
+    }
+    if (filter?.belowMarket) {
+      where.marketVerdict = 'BELOW';
     }
 
     return where;

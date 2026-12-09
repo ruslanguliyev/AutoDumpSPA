@@ -33,6 +33,14 @@ import { buildTranslateResult, TranslateResult } from './translate/translate-res
 import type { PartText } from '../translations/part-translations';
 import type { TextFields } from '../translations/text-translations';
 import {
+  buildPriceExplanation,
+  PRICE_EXPLAIN_TOOL,
+  PriceExplainFacts,
+  priceExplainSystemPrompt,
+  priceExplainUserPrompt,
+} from './price/price-prompt';
+import { stableKey, TtlCache } from './ttl-cache';
+import {
   buildFieldsTranslateResult,
   FieldsTranslateResult,
   translateFieldsTool,
@@ -64,8 +72,13 @@ const optionalText = (value: string | null | undefined) => {
   return trimmed ? trimmed : null;
 };
 
+/** Same car and same numbers give the same explanation; keep it for a day. */
+const PRICE_EXPLAIN_TTL_MS = 24 * 60 * 60 * 1000;
+
 @Injectable()
 export class AiService {
+  private readonly priceExplanations = new TtlCache<string>(1000);
+
   constructor(
     private readonly configService: ConfigService,
     @Inject(AI_PROVIDER) private readonly provider: AiProvider,
@@ -246,6 +259,42 @@ export class AiService {
     } catch {
       throw aiError('INVALID_RESULT');
     }
+  }
+
+  /**
+   * A one-or-two-sentence explanation of a market price estimate. Cheap model, cached for a day,
+   * limited per caller like the search and billed to the daily AI budget.
+   */
+  async explainPrice(caller: string, facts: PriceExplainFacts, language: AiLanguageCode): Promise<string> {
+    const config = readAiConfig(this.configService);
+    if (!config.enabled) throw aiError('UNAVAILABLE');
+    const cacheKey = `${language}:${stableKey(facts)}`;
+    const cached = this.priceExplanations.get(cacheKey);
+    if (cached) return cached;
+    if (!this.limiter.take(`price:${caller}`, config.searchLimit, config.searchWindowMs)) {
+      throw aiError('RATE_LIMITED');
+    }
+    await this.budget.reserve(config, caller, 1);
+
+    let raw: unknown;
+    try {
+      raw = await this.provider.complete({
+        onUsage: (usage) => this.budget.record('price', [usage]),
+        model: config.searchModel,
+        system: priceExplainSystemPrompt(),
+        user: priceExplainUserPrompt(facts, language),
+        tool: PRICE_EXPLAIN_TOOL,
+        temperature: 0,
+        maxTokens: 300,
+        timeoutMs: config.timeoutMs,
+      });
+    } catch {
+      throw aiError('UNAVAILABLE');
+    }
+    const text = buildPriceExplanation(raw);
+    if (!text) throw aiError('INVALID_RESULT');
+    this.priceExplanations.set(cacheKey, text, PRICE_EXPLAIN_TTL_MS);
+    return text;
   }
 
   /**

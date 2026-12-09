@@ -56,6 +56,7 @@ export const URL_PARAMS_CONFIG: Record<FilterDomain, FiltersUrlSyncConfig> = {
       { param: 'condition', key: 'condition' },
       { param: 'fuel', key: 'fuel', parse: parseCommaSeparated },
       { param: 'transmission', key: 'transmission', parse: parseCommaSeparated },
+      { param: 'belowMarket', key: 'belowMarket', parse: (v) => v === '1' || v === 'true' },
     ],
   },
 
