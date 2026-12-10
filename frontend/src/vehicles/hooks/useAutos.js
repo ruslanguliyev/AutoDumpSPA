@@ -3,9 +3,9 @@ import { useQuery, keepPreviousData } from '@tanstack/react-query';
 
 import { VEHICLE_CATALOG_LIMIT } from '@/shared/constants/catalogLimits';
 import { useFiltersStore } from '@/features/filters/store/useFiltersStore';
-import { filterAutosCatalog, getAutos } from '@/vehicles/api/autos';
+import { filterAutosCatalog } from '@/vehicles/api/autos';
+import { carsCatalogQuery } from '@/ssr/queries';
 
-const CARS_QUERY_KEY = 'cars';
 
 const normalizeString = (value) => String(value ?? '').trim().toLowerCase();
 
@@ -66,8 +66,7 @@ export const useAutos = () => {
   );
 
   const catalogQuery = useQuery({
-    queryKey: [CARS_QUERY_KEY, 'catalog'],
-    queryFn: getAutos,
+    ...carsCatalogQuery(),
     staleTime: 30_000,
     placeholderData: keepPreviousData,
   });

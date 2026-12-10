@@ -15,36 +15,12 @@ import { SUPPORTED_LANGUAGES } from "@/i18n/config";
 import { ROUTES, withLang } from "@/shared/constants/routes";
 import Button from "@/shared/ui/button";
 import { assetUrl } from '@/lib/assetUrl';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 const logoUrl = assetUrl(logoUrlAsset);
 
 /** Below this the drawer carries the whole navigation. */
 const DESKTOP_QUERY = "(max-width: 1023.98px)";
 
-const useMediaQuery = (query) => {
-    const getMatch = () => {
-        if (typeof window === "undefined") return false;
-        return window.matchMedia(query).matches;
-    };
-
-    const [matches, setMatches] = useState(getMatch);
-
-    useEffect(() => {
-        const mql = window.matchMedia(query);
-        const sync = () => setMatches(mql.matches);
-
-        sync();
-        if (typeof mql.addEventListener === "function") {
-            mql.addEventListener("change", sync);
-            return () => mql.removeEventListener("change", sync);
-        }
-
-        // Safari fallback
-        mql.addListener(sync);
-        return () => mql.removeListener(sync);
-    }, [query]);
-
-    return matches;
-};
 
 const navLinkBase =
     "inline-flex h-11 items-center rounded-[var(--radius)] px-2.5 text-[15px] font-semibold no-underline transition bg-transparent focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";

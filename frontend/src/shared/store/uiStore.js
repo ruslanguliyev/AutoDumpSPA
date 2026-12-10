@@ -24,6 +24,9 @@ export const useUIStore = create(
     }),
     {
       name: 'autodump-ui',
+      // Read from storage after the first render (see hydrateStores), so the
+      // server HTML and the first browser render match.
+      skipHydration: true,
       // Only persist language
       partialize: (state) => ({ language: state.language }),
     }

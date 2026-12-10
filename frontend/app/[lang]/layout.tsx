@@ -2,11 +2,10 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { SUPPORTED_LANGUAGES } from '@/i18n/languages';
+import { loadLanguageResources } from '@/i18n/resources';
 import Providers from './providers';
 
-export function generateStaticParams() {
-  return SUPPORTED_LANGUAGES.map((lang) => ({ lang }));
-}
+// Pages read the query string (filters, sorting), so they render per request.
 
 export default async function LanguageLayout({
   children,
@@ -17,5 +16,10 @@ export default async function LanguageLayout({
 }) {
   const { lang } = await params;
   if (!SUPPORTED_LANGUAGES.includes(lang)) notFound();
-  return <Providers lang={lang}>{children}</Providers>;
+  const resources = await loadLanguageResources(lang);
+  return (
+    <Providers lang={lang} resources={resources}>
+      {children}
+    </Providers>
+  );
 }

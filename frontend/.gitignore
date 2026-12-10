@@ -30,3 +30,4 @@ design/screenshots/
 .next
 next-env.d.ts
 *.tsbuildinfo
+AGENTS.md

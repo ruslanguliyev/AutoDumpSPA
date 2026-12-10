@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import { sellerPartsQuery, sellerVehiclesQuery } from '@/ssr/queries';
 
-import { fetchParts } from '@/parts/api/parts.api';
-import { getVehicles } from '@/vehicles/api/vehicles.api';
 
 const EMPTY = [];
 
@@ -14,15 +13,13 @@ export const useSellerListings = (sellerId, { enabled = true } = {}) => {
   const active = enabled && Boolean(id);
 
   const vehiclesQuery = useQuery({
-    queryKey: ['seller-vehicles', id],
-    queryFn: () => getVehicles({ sellerId: id, limit: 200 }),
+    ...sellerVehiclesQuery(id),
     enabled: active,
     staleTime: 30_000,
   });
 
   const partsQuery = useQuery({
-    queryKey: ['seller-parts', id],
-    queryFn: () => fetchParts({ sellerId: id, limit: 200 }),
+    ...sellerPartsQuery(id),
     enabled: active,
     staleTime: 30_000,
   });

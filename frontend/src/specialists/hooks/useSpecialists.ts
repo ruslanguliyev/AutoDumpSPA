@@ -6,9 +6,9 @@ import { useFilters } from '@/features/filters/store/useFiltersStore';
 import type { SpecialistsFiltersInput } from '@/specialists/api/specialists.types';
 import type { SpecialistDetail, SpecialistProfile } from '@/specialists/types/specialist.types';
 import type { DomainFilters } from '@/features/filters/types/filters.types';
+import { specialistQuery } from '@/ssr/queries';
 
 const SPECIALISTS_QUERY_KEY = 'specialists';
-const SPECIALIST_QUERY_KEY = 'specialist';
 const SPECIALISTS_BY_IDS_QUERY_KEY = 'specialists-by-ids';
 
 const toNumberOrNull = (value: unknown): number | null => {
@@ -109,8 +109,7 @@ export const useSpecialists = (options: UseSpecialistsOptions = {}) => {
 
 export const useSpecialistBySlug = (slug?: string) => {
   const query = useQuery({
-    queryKey: [SPECIALIST_QUERY_KEY, slug],
-    queryFn: () => (slug ? specialistsApi.getSpecialistBySlug(slug) : null),
+    ...specialistQuery(slug),
     enabled: Boolean(slug),
     staleTime: 30_000,
   });

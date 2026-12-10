@@ -1,10 +1,9 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from './languages';
+import { DEFAULT_LANGUAGE, NAMESPACES, SUPPORTED_LANGUAGES } from './languages';
 
-export { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES };
-export const NAMESPACES = ['common', 'part', 'vehicle', 'sellers', 'services', 'specialists', 'addListing', 'addItem', 'auth', 'home', 'dashboard', 'promote', 'aiChat'];
+export { DEFAULT_LANGUAGE, NAMESPACES, SUPPORTED_LANGUAGES };
 
 // Each locale file is its own lazy module, so a visitor downloads only the
 // language they use.

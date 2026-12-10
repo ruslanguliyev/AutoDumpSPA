@@ -8,6 +8,9 @@ type AuthState = {
   user: AuthUser | null;
   accessToken: string | null;
   isAuthenticated: boolean;
+  /** False until the stored token has been read in the browser. */
+  hydrated: boolean;
+  hydrate: () => void;
   setUser: (user: AuthUser | null) => void;
   setAccessToken: (token: string | null) => void;
   logout: () => void;
@@ -24,12 +27,19 @@ const readValidToken = (): string | null => {
   return token;
 };
 
-const initialToken = readValidToken();
-
+// The token lives in localStorage, which the server cannot see. Every render
+// starts logged out and hydrate() reads the token after the first render, so the
+// server HTML and the first browser render match.
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
-  accessToken: initialToken,
-  isAuthenticated: Boolean(initialToken),
+  accessToken: null,
+  isAuthenticated: false,
+  hydrated: false,
+
+  hydrate: () => {
+    const token = readValidToken();
+    set(() => ({ accessToken: token, isAuthenticated: Boolean(token), hydrated: true }));
+  },
 
   setUser: (user) => set(() => ({ user })),
 

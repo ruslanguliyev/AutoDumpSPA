@@ -225,6 +225,9 @@ export const useFiltersStore = create<FiltersStoreState>()(
     }),
     {
       name: FILTERS_UI_KEY,
+      // Read from storage after the first render (see hydrateStores), so the
+      // server HTML and the first browser render match.
+      skipHydration: true,
       partialize: (state) => ({ ui: state.ui }),
       merge: (persisted, current) => {
         const p = persisted as { ui?: Record<string, Partial<FiltersUIState>> };

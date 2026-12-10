@@ -18,6 +18,9 @@ export const useDashboardUIStore = create<DashboardUIStore>()(
     }),
     {
       name: DASHBOARD_UI_KEY,
+      // Read from storage after the first render (see hydrateStores), so the
+      // server HTML and the first browser render match.
+      skipHydration: true,
       partialize: (s) => ({ sidebarCollapsed: s.sidebarCollapsed }),
     }
   )

@@ -55,6 +55,9 @@ export const useFavoritesStore = create(
     }),
     {
       name: "favorites-storage",
+      // Read from storage after the first render (see hydrateStores), so the
+      // server HTML and the first browser render match.
+      skipHydration: true,
       version: FAVORITES_STORE_VERSION,
       migrate: (persistedState) => {
         // legacy was: { favorites: Array<id> } (no version / v0)

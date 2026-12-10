@@ -32,6 +32,9 @@ export const useActiveProfileStore = create<ActiveProfileStore>()(
     }),
     {
       name: ACTIVE_PROFILE_STORAGE_KEY,
+      // Read from storage after the first render (see hydrateStores), so the
+      // server HTML and the first browser render match.
+      skipHydration: true,
       partialize: (state) => ({ activeProfile: state.activeProfile as PersistedProfile }),
       storage: {
         getItem: (name) => {

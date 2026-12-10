@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
@@ -75,6 +76,7 @@ export function ReviewsSection({
 }) {
   const { t, i18n } = useTranslation('common');
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const pathname = usePathname() ?? '/';
   const [limit, setLimit] = useState(PAGE);
   const [editing, setEditing] = useState(false);
   const { data } = useReviews(targetType, targetId, limit);
@@ -128,7 +130,7 @@ export function ReviewsSection({
       onShowMore={data && total > data.items.length ? () => setLimit((l) => l + PAGE) : undefined}
       showWriteSection={showWrite}
       writeForm={writeForm}
-      loginHref={showWrite && !isAuthenticated ? appLoginUrl(window.location.pathname) : undefined}
+      loginHref={showWrite && !isAuthenticated ? appLoginUrl(pathname) : undefined}
       formatDate={formatReviewDate}
       renderReviewActions={(review) =>
         review.mine ? (
