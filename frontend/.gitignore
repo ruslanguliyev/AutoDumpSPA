@@ -25,3 +25,8 @@ dist-ssr
 
 # Design handoff screenshots (21 MB of PNGs); the written spec in design/ is tracked.
 design/screenshots/
+
+# Next.js
+.next
+next-env.d.ts
+*.tsbuildinfo

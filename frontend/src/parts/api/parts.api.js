@@ -5,21 +5,31 @@ import {
   mapPartToEntity,
   matchesPartSearch,
 } from '@/parts/utils/filterParts';
-import brakePadsImg from '@/assets/images/brake-pads.jpg';
-import headlightImg from '@/assets/images/headlight.jpg';
-import oilFilterImg from '@/assets/images/oil-filter.jpg';
-import airFilterImg from '@/assets/images/air-filter.jpg';
-import frontBumperImg from '@/assets/images/front-bumper-suitable-for-mercedes-e-class.jpg';
-import shockAbsorberImg from '@/assets/images/shock_absorber_vw.jpg';
-import brakeDiskImg from '@/assets/images/brake-disk.jpg';
-import sideMirrorImg from '@/assets/images/side-miror.jpg';
-import sellerAvatarImg from '@/assets/images/png-clipart-user-profile-computer-icons-login-user-avatars-monochrome-black-thumbnail.png';
+import brakePadsImgAsset from '@/assets/images/brake-pads.jpg';
+import headlightImgAsset from '@/assets/images/headlight.jpg';
+import oilFilterImgAsset from '@/assets/images/oil-filter.jpg';
+import airFilterImgAsset from '@/assets/images/air-filter.jpg';
+import frontBumperImgAsset from '@/assets/images/front-bumper-suitable-for-mercedes-e-class.jpg';
+import shockAbsorberImgAsset from '@/assets/images/shock_absorber_vw.jpg';
+import brakeDiskImgAsset from '@/assets/images/brake-disk.jpg';
+import sideMirrorImgAsset from '@/assets/images/side-miror.jpg';
+import sellerAvatarImgAsset from '@/assets/images/png-clipart-user-profile-computer-icons-login-user-avatars-monochrome-black-thumbnail.png';
+import { assetUrl } from '@/lib/assetUrl';
+const brakePadsImg = assetUrl(brakePadsImgAsset);
+const headlightImg = assetUrl(headlightImgAsset);
+const oilFilterImg = assetUrl(oilFilterImgAsset);
+const airFilterImg = assetUrl(airFilterImgAsset);
+const frontBumperImg = assetUrl(frontBumperImgAsset);
+const shockAbsorberImg = assetUrl(shockAbsorberImgAsset);
+const brakeDiskImg = assetUrl(brakeDiskImgAsset);
+const sideMirrorImg = assetUrl(sideMirrorImgAsset);
+const sellerAvatarImg = assetUrl(sellerAvatarImgAsset);
 
 // ======================================================
 // 🔧 MOCK MODE (только для DEV)
 // ======================================================
 const shouldUseMocks = () => {
-  const flag = import.meta.env.VITE_USE_PARTS_MOCKS;
+  const flag = process.env.NEXT_PUBLIC_USE_PARTS_MOCKS;
   if (flag !== undefined) return String(flag) !== 'false';
   return false;
 };

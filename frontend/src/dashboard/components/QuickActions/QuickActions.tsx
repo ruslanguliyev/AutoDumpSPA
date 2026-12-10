@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { Heart, MessageSquare, Plus } from 'lucide-react';
 
 import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';

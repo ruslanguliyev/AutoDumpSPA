@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from '@/lib/router';
 
 import { getSidebarNavItems, isDashboardPathAllowed } from '@/dashboard/config/sidebar.config';
 import { profileMatches, resolveActiveProfile } from '@/dashboard/config/profileScope';

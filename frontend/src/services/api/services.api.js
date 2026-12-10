@@ -105,7 +105,7 @@ const mapServiceCenterRow = (row) => ({
 // 🔧 MOCK MODE
 // ======================================================
 const shouldUseMocks = () => {
-  const flag = import.meta.env.VITE_USE_SERVICES_MOCKS;
+  const flag = process.env.NEXT_PUBLIC_USE_SERVICES_MOCKS;
   if (flag !== undefined) return String(flag) !== 'false';
   return false; // use real backend by default
 };

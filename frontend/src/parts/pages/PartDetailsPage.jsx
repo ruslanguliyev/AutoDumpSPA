@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 
 import Breadcrumbs from '@/shared/ui/Breadcrumbs/Breadcrumbs';

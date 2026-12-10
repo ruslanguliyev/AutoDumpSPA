@@ -54,7 +54,7 @@ async function fetchFromApiNinjas(
   model: string,
   year: string
 ): Promise<CarSpecs | null> {
-  const key = import.meta.env.VITE_CAR_API_KEY as string | undefined;
+  const key = process.env.NEXT_PUBLIC_CAR_API_KEY as string | undefined;
   if (!key) {
     console.warn('VITE_CAR_API_KEY not set');
     return null;

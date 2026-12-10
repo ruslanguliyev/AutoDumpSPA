@@ -8,8 +8,8 @@ import { notifySessionExpired } from '@/lib/authToken';
  *   Pass `token` explicitly to override it (or `null` to send the request anonymously).
  */
 export const GQL_URL: string =
-  import.meta.env.VITE_API_URL ??
-  import.meta.env.VITE_GRAPHQL_ENDPOINT ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT ??
   'http://localhost:4000/graphql';
 
 export const TOKEN_STORAGE_KEY = 'autobaz-token';

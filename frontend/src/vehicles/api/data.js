@@ -1,9 +1,15 @@
 // src/data/autos.js
-import image1 from '@/assets/images/Image1.jpeg';
-import gWagon from '@/assets/images/G-wagon.jpeg';
-import gwagon1 from '@/assets/images/Image3.jpeg';
-import gwagon2 from '@/assets/images/Image6.jpeg';
-import userLogo from '@/assets/images/png-clipart-user-profile-computer-icons-login-user-avatars-monochrome-black-thumbnail.png';
+import image1Asset from '@/assets/images/Image1.jpeg';
+import gWagonAsset from '@/assets/images/G-wagon.jpeg';
+import gwagon1Asset from '@/assets/images/Image3.jpeg';
+import gwagon2Asset from '@/assets/images/Image6.jpeg';
+import userLogoAsset from '@/assets/images/png-clipart-user-profile-computer-icons-login-user-avatars-monochrome-black-thumbnail.png';
+import { assetUrl } from '@/lib/assetUrl';
+const image1 = assetUrl(image1Asset);
+const gWagon = assetUrl(gWagonAsset);
+const gwagon1 = assetUrl(gwagon1Asset);
+const gwagon2 = assetUrl(gwagon2Asset);
+const userLogo = assetUrl(userLogoAsset);
 
 export const autos = [
   {

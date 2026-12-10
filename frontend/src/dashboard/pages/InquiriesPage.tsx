@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 
 import { DashboardHeader } from '@/dashboard/components/DashboardHeader/DashboardHeader';

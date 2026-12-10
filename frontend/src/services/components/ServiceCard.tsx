@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { MapPin } from 'lucide-react';
 
 import RatingStars from '@/shared/ui/RatingStars/RatingStars.jsx';

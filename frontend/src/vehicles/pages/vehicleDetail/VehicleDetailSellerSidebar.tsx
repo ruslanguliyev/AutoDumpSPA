@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Clock, Heart, MapPin, Phone } from 'lucide-react';
 

@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router";
 import styles from "./BackButton.module.scss";
 
 export default function BackButton({ fallback = "/" }) {

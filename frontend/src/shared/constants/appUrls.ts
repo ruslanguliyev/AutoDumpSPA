@@ -1,7 +1,7 @@
 const DEFAULT_PUBLIC_APP_URL = 'https://autobaz.az';
 
 function readPublicAppUrl(): string {
-  const configured = import.meta.env.VITE_PUBLIC_APP_URL;
+  const configured = process.env.NEXT_PUBLIC_PUBLIC_APP_URL;
   const raw = typeof configured === 'string' ? configured.trim() : '';
   return (raw || DEFAULT_PUBLIC_APP_URL).replace(/\/+$/, '');
 }

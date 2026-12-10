@@ -1,5 +1,5 @@
 import { Wrench } from 'lucide-react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 
 import { useTrackView } from '@/features/promotions/hooks/usePromotions';

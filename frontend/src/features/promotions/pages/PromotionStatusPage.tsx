@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, CircleCheck, Loader } from 'lucide-react';
 

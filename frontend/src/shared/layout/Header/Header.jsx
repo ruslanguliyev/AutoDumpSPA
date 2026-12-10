@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router";
 import { ChevronDown, Heart, Menu, Plus, User, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -7,13 +7,15 @@ import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { useFavoritesStore } from "@/shared/store/favoritesStore";
 import { useLanguageSync } from "@/shared/hooks/useLanguageSync";
 import { HeaderLanguageSelector, HeaderThemeToggle } from "./HeaderUtilities";
-import logoUrl from "@/assets/images/autobaz-logo.svg";
+import logoUrlAsset from "@/assets/images/autobaz-logo.svg";
 import { MegaMenu } from "@/components/navigation";
 import { PARTS_MEGA_MENU } from "@/domain/navigation/megaMenu.config";
 import { useNavStore } from "@/shared/store/navStore";
 import { SUPPORTED_LANGUAGES } from "@/i18n/config";
 import { ROUTES, withLang } from "@/shared/constants/routes";
 import Button from "@/shared/ui/button";
+import { assetUrl } from '@/lib/assetUrl';
+const logoUrl = assetUrl(logoUrlAsset);
 
 /** Below this the drawer carries the whole navigation. */
 const DESKTOP_QUERY = "(max-width: 1023.98px)";

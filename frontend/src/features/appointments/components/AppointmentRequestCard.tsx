@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 
 import { isValidPhone } from '@/features/addItem/utils/validateDraft';

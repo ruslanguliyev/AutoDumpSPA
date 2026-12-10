@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 

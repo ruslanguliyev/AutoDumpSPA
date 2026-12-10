@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 
 import { DashboardHeader } from '@/dashboard/components/DashboardHeader/DashboardHeader';
