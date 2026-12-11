@@ -1,5 +1,5 @@
 import { dehydrate, HydrationBoundary, QueryClient, type QueryKey } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { cache, type ReactNode } from 'react';
 
 type ServerQuery = { queryKey: QueryKey; queryFn: () => unknown };
 
@@ -9,9 +9,24 @@ type ServerQuery = { queryKey: QueryKey; queryFn: () => unknown };
  * A failed query is simply left for the browser to retry.
  */
 export async function prefetchQueries(queries: ServerQuery[]) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 30_000 } } });
+  const client = getRequestQueryClient();
   await Promise.all(queries.map((query) => client.prefetchQuery(query)));
   return client;
+}
+
+/**
+ * One query cache per request, shared by generateMetadata and the page, so the
+ * listing is fetched from the backend once.
+ */
+export const getRequestQueryClient = cache(
+  () => new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 60_000 } } }),
+);
+
+/** Loads one query on the server and returns its data (null when it failed). */
+export async function loadQuery<T = unknown>(query: ServerQuery): Promise<T | null> {
+  const client = getRequestQueryClient();
+  await client.prefetchQuery(query);
+  return (client.getQueryData(query.queryKey) as T | undefined) ?? null;
 }
 
 export function Prefetched({ client, children }: { client: QueryClient; children: ReactNode }) {

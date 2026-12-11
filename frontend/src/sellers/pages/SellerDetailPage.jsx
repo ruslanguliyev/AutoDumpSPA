@@ -5,7 +5,6 @@ import { Heart } from 'lucide-react';
 
 import { useSellerListings } from '@/sellers/hooks/useSellerListings';
 import { useSellerById } from '@/sellers/hooks/useSellerById';
-import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useFavoritesStore } from '@/shared/store/favoritesStore';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { ReviewsSection } from '@/features/reviews/components/ReviewsSection';
@@ -54,9 +53,6 @@ export default function SellerDetailPage({
   const [phoneVisible, setPhoneVisible] = useState(false);
   const debouncedSearchQuery = useDebounce(searchQuery, 350);
 
-  useDocumentTitle(
-    seller && !hasPublicSellerPage(seller.type) ? t('detail.profileUnavailable') : seller?.name,
-  );
 
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
   const isFavorite = useFavoritesStore((s) => (seller ? s.isFavorited('seller', seller.id) : false));

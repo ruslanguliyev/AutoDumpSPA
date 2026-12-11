@@ -7,7 +7,8 @@ import { fetchPartById, fetchParts } from '@/parts/api/parts.api';
 import { sanitizeFilters } from '@/parts/utils/filterParts';
 import { PARTS_DEFAULT_FILTER } from '@/parts/utils/parts.constants';
 import { getSellerById } from '@/sellers/api/sellers.api';
-import { getServiceById, getServiceBySlug } from '@/services/api/services.query';
+import { getDefaultFilters } from '@/features/filters/store/filters.defaults';
+import { getServiceById, getServiceBySlug, getServices } from '@/services/api/services.query';
 import { specialistsApi } from '@/specialists/api';
 import { getAutoById, getAutos, getVehicles } from '@/vehicles/api/vehicles.api';
 
@@ -68,4 +69,45 @@ export const sellerVehiclesQuery = (id) => ({
 export const sellerPartsQuery = (id) => ({
   queryKey: ['seller-parts', clean(id)],
   queryFn: () => fetchParts({ sellerId: clean(id), limit: 200 }),
+});
+
+export const servicesListQuery = (filters) => ({
+  queryKey: ['services', filters],
+  queryFn: () => getServices(filters),
+});
+
+/** Brand chips come from the city's whole catalogue, not the current brand choice. */
+export const servicesBrandCatalogQuery = (city) => ({
+  queryKey: ['services', 'brand-catalog', city],
+  queryFn: () => getServices({ ...getDefaultFilters('services'), city }),
+});
+
+const text = (value) => (value === null || value === undefined ? '' : String(value).trim());
+const numberOrNull = (value) => {
+  if (value === '' || value === null || value === undefined) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+/** Filter-panel values -> the API's SpecialistsFiltersInput. */
+export const normalizeSpecialistsFilters = (filters) => ({
+  brand: text(filters.brand) || null,
+  model: null,
+  year: null,
+  specialization: text(filters.specialization) || null,
+  city: text(filters.city) || null,
+  minRating: numberOrNull(filters.minRating),
+});
+
+/** Same filters, same key: drops empty values and sorts the rest. */
+const stableSpecialistsKey = (filters) => {
+  const entries = Object.entries(filters)
+    .filter(([, v]) => v !== null && v !== undefined && v !== '')
+    .sort(([a], [b]) => a.localeCompare(b));
+  return entries.length > 0 ? Object.fromEntries(entries) : null;
+};
+
+export const specialistsListQuery = (normalizedFilters) => ({
+  queryKey: ['specialists', stableSpecialistsKey(normalizedFilters)],
+  queryFn: () => specialistsApi.getSpecialists(normalizedFilters),
 });

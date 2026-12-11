@@ -6,16 +6,10 @@ import { useFilters } from '@/features/filters/store/useFiltersStore';
 import type { SpecialistsFiltersInput } from '@/specialists/api/specialists.types';
 import type { SpecialistDetail, SpecialistProfile } from '@/specialists/types/specialist.types';
 import type { DomainFilters } from '@/features/filters/types/filters.types';
-import { specialistQuery } from '@/ssr/queries';
+import { normalizeSpecialistsFilters, specialistQuery, specialistsListQuery } from '@/ssr/queries';
 
-const SPECIALISTS_QUERY_KEY = 'specialists';
 const SPECIALISTS_BY_IDS_QUERY_KEY = 'specialists-by-ids';
 
-const toNumberOrNull = (value: unknown): number | null => {
-  if (value === '' || value === null || value === undefined) return null;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
-};
 
 const toString = (value: unknown): string => {
   if (value === null || value === undefined) return '';
@@ -24,14 +18,6 @@ const toString = (value: unknown): string => {
 
 const normalizeText = (value: unknown) => toString(value).toLowerCase();
 
-const normalizeFilters = (filters: DomainFilters): SpecialistsFiltersInput => ({
-  brand: toString(filters.brand) || null,
-  model: null,
-  year: null,
-  specialization: (toString(filters.specialization) || null) as SpecialistsFiltersInput['specialization'],
-  city: toString(filters.city) || null,
-  minRating: toNumberOrNull(filters.minRating),
-});
 
 const applyListFilters = (
   list: SpecialistProfile[],
@@ -53,23 +39,13 @@ const applyListFilters = (
   return result;
 };
 
-const createStableQueryKey = (filters: SpecialistsFiltersInput) => {
-  const entries = Object.entries(filters)
-    .filter(([, v]) => v !== null && v !== undefined && v !== '')
-    .sort(([a], [b]) => a.localeCompare(b));
-
-  return entries.length > 0 ? Object.fromEntries(entries) : null;
-};
 
 export const useSpecialistsQuery = (
   filters: SpecialistsFiltersInput,
   options: { enabled?: boolean } = {}
 ) => {
-  const stableKey = useMemo(() => createStableQueryKey(filters), [filters]);
-
   const query = useQuery({
-    queryKey: [SPECIALISTS_QUERY_KEY, stableKey],
-    queryFn: () => specialistsApi.getSpecialists(filters),
+    ...specialistsListQuery(filters),
     staleTime: 30_000,
     placeholderData: keepPreviousData,
     ...options,
@@ -92,7 +68,10 @@ type UseSpecialistsOptions = {
 export const useSpecialists = (options: UseSpecialistsOptions = {}) => {
   const { vehiclesFilterSupported = false } = options;
   const filters = useFilters('specialists');
-  const normalizedFilters = useMemo(() => normalizeFilters(filters), [filters]);
+  const normalizedFilters = useMemo(
+    () => normalizeSpecialistsFilters(filters) as SpecialistsFiltersInput,
+    [filters]
+  );
   const query = useSpecialistsQuery(normalizedFilters);
 
   const specialists = useMemo(

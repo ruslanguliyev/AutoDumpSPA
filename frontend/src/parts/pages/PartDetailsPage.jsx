@@ -16,7 +16,6 @@ import { ContactSellerForm } from '@/features/inquiries/components/ContactSeller
 import { ReportListingForm } from '@/features/moderation/components/ReportListingForm';
 import { ReviewsSection } from '@/features/reviews/components/ReviewsSection';
 import { usePartDetails } from '@/parts/hooks/usePartDetails';
-import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { formatPartCategoryLabel } from '@/parts/utils/partCategoryLabel';
 import { localizePart } from '@/parts/utils/localizePart';
 import {
@@ -53,7 +52,6 @@ export default function PartDetailsPage() {
   const { data: part, isLoading, isError } = usePartDetails(id);
   // Name and description follow the interface language once the listing has translations.
   const localized = localizePart(part, i18n.language);
-  useDocumentTitle(localized.name || undefined);
   useTrackView('PART', part?.id);
 
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);

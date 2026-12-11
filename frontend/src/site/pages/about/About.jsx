@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { FilePlus2, MessageSquare, Search, SquareStack } from 'lucide-react';
 
 import { ROUTES, withLang } from '@/shared/constants/routes';
-import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useLanguageSync } from '@/shared/hooks/useLanguageSync';
 import Button from '@/shared/ui/button';
 
@@ -24,7 +23,6 @@ const STEPS = [
 export default function About() {
   const { t } = useTranslation('common');
   const { language } = useLanguageSync();
-  useDocumentTitle(t('about.title'));
   const { hash } = useLocation();
 
   // The footer's "Data protection" link opens this page at #privacy.

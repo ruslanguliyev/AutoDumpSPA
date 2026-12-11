@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { useTrackView } from '@/features/promotions/hooks/usePromotions';
 import { ReviewsSection } from '@/features/reviews/components/ReviewsSection';
 import { ROUTES, withLang } from '@/shared/constants/routes';
-import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useLanguageSync } from '@/shared/hooks/useLanguageSync';
 import { DetailLayout, PromoteShortcuts } from '@/shared/blocks';
 import Breadcrumbs from '@/shared/ui/Breadcrumbs/Breadcrumbs';
@@ -30,7 +29,6 @@ export default function ServiceDetailPage() {
   const { idOrSlug } = useParams();
   const { service, isLoading, error } = useService(idOrSlug);
   useTrackView('SERVICE_CENTER', service?.id);
-  useDocumentTitle(service?.name);
   const {
     specialists,
     isLoading: specialistsLoading,

@@ -1,0 +1,53 @@
+{
+  "home": {
+    "title": "Azərbaycanda avtomobil, ehtiyat hissələri və ustalar",
+    "description": "Satılan və icarəyə verilən avtomobillər, ehtiyat hissələri, avtoservislər və ustalar. Bakı və bütün Azərbaycan, qiymətlər AZN ilə."
+  },
+  "cars": {
+    "title": "Avtomobillər",
+    "description": "Azərbaycanda satılan avtomobillər: marka, model, il, qiymət və şəhərə görə axtarış. Qiymətlər AZN ilə."
+  },
+  "rent": {
+    "title": "İcarə",
+    "description": "Bakıda və Azərbaycanda avtomobil icarəsi: günlük və aylıq qiymətlər AZN ilə."
+  },
+  "parts": {
+    "title": "Ehtiyat hissələri",
+    "description": "Yeni və işlənmiş ehtiyat hissələri: kateqoriya, marka və modelə görə axtarış. Qiymətlər AZN ilə."
+  },
+  "services": {
+    "title": "Avtoservislər",
+    "description": "Azərbaycanda avtoservislər: təmir, diaqnostika, kuzov işləri, reytinq və rəylər."
+  },
+  "specialists": {
+    "title": "Ustalar",
+    "description": "Avtomobil ustaları: ixtisas, təcrübə, reytinq və rəylər. Bakı və bütün Azərbaycan."
+  },
+  "sellers": {
+    "title": "Satıcılar",
+    "description": "Avtosalonlar və ehtiyat hissələri satıcıları: elanlar, reytinq və əlaqə."
+  },
+  "about": {
+    "title": "Haqqımızda",
+    "description": "AutoBaz haqqında: Azərbaycan üçün avtomobil platforması."
+  },
+  "vehicle": {
+    "description": "{{title}}, {{year}} il, {{mileage}}. Qiymət: {{price}}. {{city}}"
+  },
+  "rental": {
+    "description": "{{title}}, {{year}} il, icarə. {{city}}"
+  },
+  "part": {
+    "description": "{{title}}: {{price}}. {{city}}"
+  },
+  "service": {
+    "description": "{{title}}: avtoservis, {{city}}. Reytinq {{rating}}, rəylər: {{reviews}}."
+  },
+  "specialist": {
+    "description": "{{title}}: avtomobil ustası, {{city}}. Reytinq {{rating}}, rəylər: {{reviews}}."
+  },
+  "seller": {
+    "description": "{{title}}: {{city}}, elanlar: {{listings}}."
+  },
+  "notFound": "Səhifə tapılmadı"
+}

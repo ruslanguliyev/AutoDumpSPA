@@ -1,5 +1,16 @@
-'use client';
+import type { Metadata } from 'next';
 
-import Page from '@/views/home';
+import { sectionMetadata } from '@/ssr/seo';
 
-export default Page;
+import View from './view';
+
+type Params = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { lang } = await params;
+  return sectionMetadata(lang, 'home', '/');
+}
+
+export default function Page() {
+  return <View />;
+}

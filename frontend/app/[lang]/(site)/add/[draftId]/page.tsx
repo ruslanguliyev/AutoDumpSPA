@@ -1,12 +1,10 @@
-'use client';
+import { privateMetadata } from '@/ssr/seo';
 
-import ProtectedRoute from '@/features/auth/components/ProtectedRoute';
-import Page from '@/features/addItem/pages/AddWizardPage';
+import View from './view';
 
-export default function ProtectedPage() {
-  return (
-    <ProtectedRoute>
-      <Page />
-    </ProtectedRoute>
-  );
+// Account and payment pages stay out of search results.
+export const metadata = privateMetadata();
+
+export default function Page() {
+  return <View />;
 }
