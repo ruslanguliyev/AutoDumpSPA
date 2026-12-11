@@ -42,9 +42,11 @@ services:
       PROMOTIONS_SCHEDULER: ${PROMOTIONS_SCHEDULER:-on}
     volumes:
       - uploads:/app/uploads
-    # The API is reachable only through the website container (see rewrites in frontend/next.config.ts).
+    # Not published: visitors reach the API through Caddy (deploy/Caddyfile).
 
   frontend:
+    # Next.js server: renders the pages, asks the backend directly over the
+    # internal network (BACKEND_ORIGIN).
     build:
       context: ./frontend
       args:
@@ -54,9 +56,32 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    environment:
+      BACKEND_ORIGIN: http://backend:4000
+      # Canonical links, hreflang, Open Graph and the sitemap use this address.
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-http://localhost:8080}
+
+  caddy:
+    # The only published service: /graphql, /uploads, /socket.io, /ai and /payments
+    # go to the backend, the rest to the Next.js server. With SITE_ADDRESS set to
+    # the domain, Caddy also gets and renews the HTTPS certificate.
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - frontend
+      - backend
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     ports:
       - "${WEB_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
 
 volumes:
   pgdata:
   uploads:
+  caddy_data:
+  caddy_config:

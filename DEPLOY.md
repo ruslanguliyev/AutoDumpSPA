@@ -27,9 +27,10 @@ curl http://localhost:8080/graphql -H "Content-Type: application/json" -d '{"que
 |------------|----------------------------------------------------|-------------------------|
 | `db`       | PostgreSQL 16                                      | том `pgdata`            |
 | `backend`  | API (NestJS). При старте применяет миграции        | том `uploads` (фото)    |
-| `frontend` | сервер Next.js: отдаёт сайт и проксирует `/graphql`, `/uploads`, `/socket.io`, `/ai`, `/payments` на backend | нет |
+| `frontend` | сервер Next.js: рисует страницы на сервере (SEO), данные берёт у backend по внутренней сети | нет |
+| `caddy`    | единственный вход снаружи: `/graphql`, `/uploads`, `/socket.io`, `/ai`, `/payments` отправляет в backend, остальное в Next.js; на домене сам получает HTTPS | тома `caddy_data`, `caddy_config` (сертификаты) |
 
-API наружу напрямую не публикуется: всё идёт через сайт (один адрес, без CORS-проблем).
+API наружу напрямую не публикуется: всё идёт через Caddy (один адрес, без CORS-проблем). Настройки Caddy: `deploy/Caddyfile`.
 
 ## 2. Обязательные настройки (`.env`)
 
@@ -37,7 +38,9 @@ API наружу напрямую не публикуется: всё идёт �
 |---------------------|-----------------------------------------------------------------------------------------|
 | `POSTGRES_PASSWORD` | Пароль базы. Длинный случайный.                                                         |
 | `JWT_SECRET`        | Секрет подписи токенов входа. Длинный случайный (`openssl rand -hex 48`). Смена разлогинит всех. Без него backend не запустится. |
-| `WEB_PORT`          | Порт сайта на машине (по умолчанию 8080).                                               |
+| `WEB_PORT`          | HTTP-порт сайта на машине (по умолчанию 8080). На сервере с доменом: `80`.               |
+| `HTTPS_PORT`        | HTTPS-порт (по умолчанию 8443). На сервере с доменом: `443`.                              |
+| `SITE_ADDRESS`      | Адрес для Caddy. `:80` (по умолчанию) — обычный HTTP. На сервере: `azavto.az, www.azavto.az` — тогда Caddy сам выпускает сертификат. |
 | `VITE_PUBLIC_APP_URL` | Публичный адрес сайта (имя переменной осталось прежним). Вшивается в сборку фронтенда и задаёт ссылки на вход и действия аккаунта. По умолчанию `https://autobaz.az`. |
 | `CORS_ORIGIN`       | Нужен, только если API вызывается с другого адреса, чем сайт.                           |
 | `AI_ENABLED`        | `true`, чтобы включить описание объявления и умный поиск. Без ключа AI всё равно выключен, и сайт прячет эти элементы. |
@@ -64,39 +67,46 @@ API наружу напрямую не публикуется: всё идёт �
 | `AI_DAILY_BUDGET_USD` | Сколько долларов (по прайсу Anthropic, оценка по токенам) весь сайт может потратить за день. По умолчанию `5`. Когда этот лимит или `AI_DAILY_LIMIT_GLOBAL` исчерпан, весь AI сам выключается до полуночи по Баку: чат показывает дружелюбное сообщение, умный поиск и черновик описания прячутся. |
 | `AI_CHAT_CACHE_TTL_SEC` | Сколько секунд помнить ответ на одинаковый первый вопрос (например, примеры в чате). По умолчанию `600`. |
 | `AI_CATALOG_CACHE_TTL_SEC` | Сколько секунд помнить результат одинакового поиска по каталогу. По умолчанию `120`. |
-| `PUBLIC_WEB_URL`    | **Обязательно на сервере.** Публичный адрес сайта, например `https://autobaz.az`. Из него строятся ссылки возврата после оплаты. |
+| `PUBLIC_WEB_URL`    | **Обязательно на сервере.** Публичный адрес сайта, например `https://azavto.az`. Из него строятся ссылки возврата после оплаты, а на сайте: canonical, hreflang, превью ссылок и `sitemap.xml`. Читается при запуске, пересобирать не нужно. |
 | `PAYMENT_MOCK_SECRET` | **Обязательно на сервере.** Секрет подписи обратных вызовов платёжной заглушки. Длинный случайный (`openssl rand -hex 32`). Без него действует известный всем `dev-mock-secret`. |
-| `TRUSTED_PROXY_HOPS` | Сколько прокси стоит перед backend. По умолчанию 1 (сервер Next.js в контейнере `frontend`). Если перед ним ещё Caddy или балансировщик, поставьте 2, иначе вместо IP посетителя считается IP прокси. |
+| `TRUSTED_PROXY_HOPS` | Сколько прокси стоит перед backend. По умолчанию 1 (Caddy из `docker-compose.yml`). Если перед ним ещё облачный балансировщик, поставьте 2 и добавьте его адреса в `trusted_proxies` в `deploy/Caddyfile`, иначе вместо IP посетителя считается IP балансировщика. |
 | `PROMOTIONS_SCHEDULER` | `off` отключает фоновые часы продвижения (завершение размещений, поднятия). Нужно только если запущено несколько копий backend: тогда оставьте часы на одной, иначе поднятие сработает дважды. |
 
 Каждый запрос к модели пишется в лог строкой `AI usage feature=… model=… in=… out=… cost=$… today=$…`, а итоги за день хранятся в таблице `AiUsageDay`.
 Пустые поиски помощника (только фильтры, без IP и текста чата) копятся в таблице `AiSearchMiss`.
 Посмотреть и то и другое: `npm run ai:report` в папке `backend` (или GraphQL-запросы `aiUsage` и `aiSearchMisses` под админом).
-Ответ чата идёт потоком (`POST /ai/chat/stream`, NDJSON). Если перед сервером стоит nginx, сервер сам шлёт `X-Accel-Buffering: no`; другие прокси не должны буферизовать этот путь.
+Ответ чата идёт потоком (`POST /ai/chat/stream`, NDJSON). Caddy передаёт его без буфера (`flush_interval -1`). Если перед сервером стоит ещё и nginx, сервер сам шлёт `X-Accel-Buffering: no`; другие прокси не должны буферизовать этот путь.
 
 Файл `.env` с настоящими секретами **нельзя** коммитить (он в `.gitignore`).
 
 ## 3. Выход в интернет (домен и HTTPS)
 
-Контейнер `frontend` слушает обычный HTTP. Для публичного сайта поставьте перед ним reverse proxy с HTTPS:
+HTTPS делает Caddy из `docker-compose.yml`, отдельно ничего ставить не нужно.
 
-- проще всего [Caddy](https://caddyserver.com/) (сертификат выпускается сам):
+1. В DNS у регистратора создайте записи `A` (и `AAAA`, если есть IPv6) для `azavto.az` и `www` на адрес сервера.
+2. В `.env` на сервере:
 
-  ```
-  autobaz.az, www.autobaz.az {
-      reverse_proxy localhost:8080
-  }
-  ```
+   ```
+   SITE_ADDRESS=azavto.az, www.azavto.az
+   WEB_PORT=80
+   HTTPS_PORT=443
+   PUBLIC_WEB_URL=https://azavto.az
+   VITE_PUBLIC_APP_URL=https://azavto.az
+   ```
 
-  В DNS у регистратора домена `autobaz.az` создайте записи `A` (и `AAAA`, если есть IPv6) для `autobaz.az` и `www`
-  на адрес сервера. Затем в `.env` задайте `PUBLIC_WEB_URL=https://autobaz.az` и `TRUSTED_PROXY_HOPS=2`
-  (перед контейнером `frontend` стоит ещё Caddy) и перезапустите: `docker compose up -d`.
+3. `docker compose up -d --build`. Caddy сам выпустит и будет продлевать сертификат Let's Encrypt (порты 80 и 443 должны быть открыты).
 
-Смена домена в `VITE_PUBLIC_APP_URL` требует пересобрать образ фронтенда (`docker compose up -d --build`), а не только перезапустить контейнер: адрес вшивается при сборке.
+`TRUSTED_PROXY_HOPS` оставьте `1`: перед backend стоит только Caddy.
 
-- или nginx + certbot / Traefik / облачный балансировщик.
+Смена адреса в `VITE_PUBLIC_APP_URL` требует пересобрать образ фронтенда (`docker compose up -d --build`): он вшивается при сборке. `PUBLIC_WEB_URL` и `SITE_ADDRESS` читаются при запуске, хватает `docker compose up -d`.
 
 Если не закрывать HTTPS, пароли и токены будут идти по сети открытым текстом.
+
+## SEO после запуска
+
+- Проверьте `https://azavto.az/robots.txt` и `https://azavto.az/sitemap.xml` (индекс; части лежат в `/sitemaps/…`).
+- Добавьте сайт в [Google Search Console](https://search.google.com/search-console) и [Bing Webmaster Tools](https://www.bing.com/webmasters), подтвердите владение (DNS-запись TXT) и отправьте `https://azavto.az/sitemap.xml`.
+- Проверьте пару объявлений в [Rich Results Test](https://search.google.com/test/rich-results) и превью ссылок в WhatsApp или Telegram.
 
 ## 4. Первый администратор (модерация)
 
@@ -164,7 +174,8 @@ docker run --rm -v autobaz_uploads:/data -v "$PWD":/backup alpine tar czf /backu
 
 ```bash
 docker compose logs -f backend        # логи API
-docker compose logs -f frontend       # логи nginx
+docker compose logs -f frontend       # логи сервера Next.js
+docker compose logs -f caddy          # логи входа (Caddy)
 curl http://localhost:8080/graphql ... # см. выше
 ```
 

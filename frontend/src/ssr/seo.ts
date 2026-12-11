@@ -9,8 +9,14 @@ import { formatKm, formatPrice, intlLocale } from '@/lib/format';
 
 export const APP_NAME = 'AutoBaz';
 
-/** Public origin of the site, without a trailing slash. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://azavto.az').replace(/\/+$/, '');
+/**
+ * Public origin of the site, without a trailing slash. Read on the server at run
+ * time: PUBLIC_WEB_URL is the same variable the backend uses for payment links.
+ */
+export const SITE_URL = (process.env.PUBLIC_WEB_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://azavto.az').replace(
+  /\/+$/,
+  '',
+);
 
 const OG_LOCALES: Record<string, string> = { az: 'az_AZ', ru: 'ru_RU', en: 'en_US' };
 

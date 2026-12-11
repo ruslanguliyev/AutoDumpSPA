@@ -1,0 +1,25 @@
+# Edge of the site: API traffic goes straight to the backend, everything else to
+# the Next.js server. SITE_ADDRESS is ":80" for plain HTTP (local, behind another
+# proxy) or the domain, e.g. "azavto.az, www.azavto.az", for automatic HTTPS.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# Photos and multipart AI requests; same limit the old nginx had.
+	request_body {
+		max_size 6MB
+	}
+
+	@api path /graphql /graphql/* /uploads/* /socket.io/* /ai/* /payments/*
+	handle @api {
+		# Caddy replaces any X-Forwarded-For sent by the visitor with their real
+		# address, so the backend (TRUSTED_PROXY_HOPS=1) sees who is calling.
+		reverse_proxy backend:4000 {
+			# The AI chat answers as a stream: pass every chunk on at once.
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

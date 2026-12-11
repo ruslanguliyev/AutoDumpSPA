@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // The old SPA URLs had no trailing slash; keep them identical.
   trailingSlash: false,
+  // Always put <title>, description and Open Graph tags in <head> of the first
+  // HTML instead of streaming them later: link-preview crawlers (WhatsApp,
+  // Telegram, Facebook) and audits read only the head.
+  htmlLimitedBots: /.*/,
   async rewrites() {
     return [
       { source: '/graphql', destination: `${backend}/graphql` },
