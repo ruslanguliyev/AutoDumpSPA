@@ -339,6 +339,12 @@ const RegisterForm = () => {
           {t('register.loginLink')}
         </Link>
       </div>
+
+      <div className="text-center text-xs text-muted-foreground">
+        <Link className="inline-flex min-h-11 items-center text-primary-text transition hover:underline" to="/login?method=phone">
+          {t('phone.registerByPhone')}
+        </Link>
+      </div>
     </form>
   );
 };

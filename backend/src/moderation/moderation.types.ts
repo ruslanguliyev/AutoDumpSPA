@@ -52,8 +52,8 @@ export class ReportObject {
   @Field(() => ReportStatus)
   status: ReportStatus;
 
-  @Field()
-  reporterEmail: string;
+  @Field(() => String, { nullable: true })
+  reporterEmail: string | null;
 
   /** How many open reports this listing has in total. */
   @Field(() => Int)

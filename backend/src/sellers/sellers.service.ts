@@ -7,6 +7,7 @@ import {
 import { ListingStatus, Seller, SellerType, UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateSellerInput, UpdateSellerInput } from './seller.types';
+import { isSellerPhoneVerified } from '../phone-auth/phone-auth.service';
 
 function userRoleForSellerType(type: SellerType): UserRole {
   switch (type) {
@@ -47,8 +48,15 @@ export function normalizeContactEmail(value: string | null | undefined): string 
  * Public view of a seller: the phone is only visible when the seller allows it and the
  * contact email is never visible.
  */
-export function toPublicSeller<T extends Pick<Seller, 'phone' | 'showPhone' | 'contactEmail'>>(seller: T): T {
-  return { ...seller, phone: seller.showPhone ? seller.phone : null, contactEmail: null };
+export function toPublicSeller<
+  T extends Pick<Seller, 'phone' | 'showPhone' | 'contactEmail' | 'phoneVerified'>,
+>(seller: T): T {
+  return {
+    ...seller,
+    phone: seller.showPhone ? seller.phone : null,
+    phoneVerified: seller.showPhone && seller.phoneVerified,
+    contactEmail: null,
+  };
 }
 
 @Injectable()
@@ -64,13 +72,15 @@ export class SellersService {
       throw new ConflictException('Seller already exists for this user');
     }
 
+    const phone = normalizePhone(input.phone);
     const seller = await this.prisma.seller.create({
       data: {
         userId,
         type: input.type as SellerType,
         name: input.name,
         city: input.city,
-        phone: normalizePhone(input.phone),
+        phone,
+        phoneVerified: await this.phoneVerifiedFor(userId, phone),
         contactEmail: normalizeContactEmail(input.contactEmail),
         ...(input.showPhone !== undefined ? { showPhone: input.showPhone } : {}),
         rating: 0,
@@ -101,13 +111,27 @@ export class SellersService {
         ...(input.type !== undefined ? { type: input.type as SellerType } : {}),
         ...(input.name !== undefined ? { name: input.name } : {}),
         ...(input.city !== undefined ? { city: input.city } : {}),
-        ...(input.phone !== undefined ? { phone: normalizePhone(input.phone) } : {}),
+        ...(input.phone !== undefined
+          ? await (async () => {
+              const phone = normalizePhone(input.phone);
+              return { phone, phoneVerified: await this.phoneVerifiedFor(userId, phone) };
+            })()
+          : {}),
         ...(input.contactEmail !== undefined
           ? { contactEmail: normalizeContactEmail(input.contactEmail) }
           : {}),
         ...(input.showPhone !== undefined ? { showPhone: input.showPhone } : {}),
       },
     });
+  }
+
+  /** The badge is on only while the seller's phone is the owner's SMS-confirmed number. */
+  private async phoneVerifiedFor(userId: string, phone: string | null): Promise<boolean> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { phone: true, phoneVerifiedAt: true },
+    });
+    return isSellerPhoneVerified(phone, user);
   }
 
   async getSellerByUserId(userId: string) {

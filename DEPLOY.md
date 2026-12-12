@@ -181,3 +181,14 @@ curl http://localhost:8080/graphql ... # см. выше
   (нужен Redis).
 - **Мониторинг и алерты** не настроены (минимум: внешний uptime-монитор на сайт).
 - **Автоматические бэкапы** нужно настроить самостоятельно (см. раздел 7).
+
+## SMS login (phone numbers +994)
+
+Phone login stays off in production until a real gateway is set (`SMS_PROVIDER=mock` is refused there).
+To switch it on with Plivo:
+
+1. Create a Plivo account, top up the balance, and copy the Auth ID and Auth Token.
+2. Ask Plivo support to enable an alphanumeric sender for Azerbaijan (e.g. `azavto`); generic names like `INFO` are often blocked.
+3. In `.env`: `SMS_PROVIDER=plivo`, `PLIVO_AUTH_ID=…`, `PLIVO_AUTH_TOKEN=…`, `SMS_SENDER_ID=azavto`.
+4. Keep `SMS_DAILY_LIMIT` as the spend cap (default 300 SMS per Baku day).
+5. Send one code to your own number and check it arrives on Azercell, Bakcell and Nar.

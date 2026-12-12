@@ -2,7 +2,10 @@ import { gqlRequest } from '@/lib/graphql';
 
 export type AccountInfo = {
   id: string;
-  email: string;
+  /** Null for accounts created by phone only. */
+  email: string | null;
+  /** SMS-confirmed phone in E.164, or null. */
+  phone: string | null;
   fullName: string;
 };
 
@@ -27,11 +30,11 @@ export type SellerProfileInput = {
 
 export const settingsApi = {
   me: () =>
-    gqlRequest<{ me: AccountInfo }>(`query { me { id email fullName } }`).then((d) => d.me),
+    gqlRequest<{ me: AccountInfo }>(`query { me { id email phone fullName } }`).then((d) => d.me),
 
   updateName: (fullName: string) =>
     gqlRequest<{ updateProfile: AccountInfo }>(
-      `mutation($fullName: String!) { updateProfile(input: { fullName: $fullName }) { id email fullName } }`,
+      `mutation($fullName: String!) { updateProfile(input: { fullName: $fullName }) { id email phone fullName } }`,
       { fullName },
     ).then((d) => d.updateProfile),
 

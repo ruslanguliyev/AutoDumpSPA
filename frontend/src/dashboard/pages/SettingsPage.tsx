@@ -10,6 +10,7 @@ import { saveAccessToken } from '@/features/auth/api/auth.storage';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { isValidEmail, isValidPhone } from '@/features/addItem/utils/validateDraft';
 import { CardWrapper } from '@/shared/ui/CardWrapper/CardWrapper';
+import { PhoneLinkSection } from '@/features/auth/components/PhoneLinkSection';
 
 const inputClass =
   'w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60';
@@ -85,7 +86,7 @@ function AccountSection() {
       <form onSubmit={onSubmit} className="grid max-w-xl gap-4">
         <div>
           <label className={labelClass} htmlFor="settings-email">{t('settings.account.email')}</label>
-          <input id="settings-email" className={inputClass} value={account.data?.email ?? ''} disabled readOnly />
+          <input id="settings-email" className={inputClass} value={account.data ? (account.data.email ?? '—') : ''} disabled readOnly />
         </div>
         <div>
           <label className={labelClass} htmlFor="settings-name">{t('settings.account.fullName')}</label>
@@ -299,13 +300,16 @@ function SellerSection() {
 
 export function SettingsPage() {
   const { t } = useTranslation('dashboard');
+  const account = useQuery({ queryKey: ['settings', 'me'], queryFn: settingsApi.me });
 
   return (
     <div className="space-y-8">
       <DashboardHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
       <AccountSection />
+      {account.data ? <PhoneLinkSection key={account.data.phone ?? 'none'} currentPhone={account.data.phone} /> : null}
       <SellerSection />
-      <PasswordSection />
+      {/* Phone-only accounts have no email and no password to change. */}
+      {account.data && !account.data.email ? null : <PasswordSection />}
     </div>
   );
 }

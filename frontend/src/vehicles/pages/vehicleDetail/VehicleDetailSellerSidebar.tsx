@@ -4,6 +4,7 @@ import { CalendarDays, Clock, Heart, MapPin, Phone } from 'lucide-react';
 
 import { formatMonthYear, intlLocale } from '@/lib/format';
 import { Badge } from '@/shared/ui/Badge';
+import { PhoneVerifiedBadge } from '@/shared/ui/PhoneVerifiedBadge';
 import Button from '@/shared/ui/button';
 import RatingStars from '@/shared/ui/RatingStars/RatingStars';
 import { hasPublicSellerPage, normalizeSellerType } from '@/shared/utils/sellerType';
@@ -18,6 +19,8 @@ type SellerLike = {
   logo?: string | null;
   avatarUrl?: string | null;
   verified?: boolean;
+  /** The shown phone was confirmed by SMS. */
+  phoneVerified?: boolean;
   hasPublicPage?: boolean;
   city?: string | null;
   phone?: string | null;
@@ -111,6 +114,7 @@ export function VehicleDetailSellerSidebar({
               <h3 className="truncate text-[17px] font-semibold text-foreground">{name}</h3>
             )}
             {seller.verified ? <Badge variant="verified">{t('seller.verified', { ns: 'common' })}</Badge> : null}
+            {seller.phoneVerified ? <PhoneVerifiedBadge /> : null}
           </div>
           {typeLabel ? <p className="mt-0.5 text-[13px] text-muted-foreground">{typeLabel}</p> : null}
           {showSellerRating ? (

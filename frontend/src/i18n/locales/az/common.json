@@ -220,7 +220,8 @@
     "listings_one": "{{count, number}} elan",
     "listings_other": "{{count, number}} elan",
     "reviews_one": "{{count, number}} rəy",
-    "reviews_other": "{{count, number}} rəy"
+    "reviews_other": "{{count, number}} rəy",
+    "phoneVerified": "Nömrə təsdiqlənib"
   },
   "trust": {
     "buyerProtection": "Alıcı müdafiəsi",

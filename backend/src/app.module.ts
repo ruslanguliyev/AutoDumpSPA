@@ -27,6 +27,7 @@ import { ReviewsModule } from './reviews/reviews.module';
 import { AppointmentsModule } from './appointments/appointments.module';
 import { PromotionsModule } from './promotions/promotions.module';
 import { AiModule } from './ai/ai.module';
+import { PhoneAuthModule } from './phone-auth/phone-auth.module';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { ViewsModule } from './common/views/views.module';
@@ -46,6 +47,7 @@ import { ViewsModule } from './common/views/views.module';
     PrismaModule,
     ViewsModule,
     AuthModule,
+    PhoneAuthModule,
     UsersModule,
     VehiclesModule,
     PartsModule,
