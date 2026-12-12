@@ -2,7 +2,7 @@
 
 import '@/shared/utils/theme-init';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import ScrollToTop from 'react-scroll-to-top';
 
@@ -10,6 +10,7 @@ import AuthInitializer from '@/features/auth/components/AuthInitializer';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import i18n, { loadLanguage } from '@/i18n/config';
 import type { LanguageResources } from '@/i18n/resources';
+import { SearchParamsBridge } from '@/lib/router';
 import RouteTitle from '@/routes/RouteTitle';
 import { useLanguageSync } from '@/shared/hooks/useLanguageSync';
 import ScrollToTopOnRouteChange from '@/shared/hooks/ScrollToTopOnRouteChange';
@@ -82,6 +83,9 @@ export default function Providers({
   return (
     <I18nextProvider i18n={instance}>
       <QueryClientProvider client={queryClient}>
+        <Suspense fallback={null}>
+          <SearchParamsBridge />
+        </Suspense>
         <LanguageSync />
         <AuthInitializer />
         <ScrollToTopOnRouteChange />

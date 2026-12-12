@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import { sectionMetadata } from '@/ssr/seo';
 
 import View from './view';
+import { FiltersSeed } from '@/features/filters/FiltersSeed';
+import { filtersFromSearchParams } from '@/features/filters/utils/filtersFromParams';
 
 type Params = { params: Promise<{ lang: string }> };
 
@@ -11,6 +13,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return sectionMetadata(lang, 'rent', '/rent');
 }
 
-export default function Page() {
-  return <View />;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+// The list loads in the browser; the filter controls start from the URL.
+export default async function Page({ searchParams }: { searchParams: SearchParams }) {
+  const filters = filtersFromSearchParams('rent', await searchParams);
+  return (
+    <FiltersSeed domain="rent" filters={filters}>
+      <View />
+    </FiltersSeed>
+  );
 }

@@ -3,6 +3,7 @@
  * Every URL is listed once per language with hreflang alternates, and a file
  * holds at most CHUNK items (CHUNK × 3 languages stays under Google's 50 000).
  */
+import { partPath, vehiclePath } from '@/lib/slug';
 import { gqlRequest } from '@/lib/graphql';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from '@/i18n/languages';
 import { normalizeSellerType } from '@/shared/utils/sellerType';
@@ -30,15 +31,15 @@ async function paged<T>(load: (limit: number, offset: number) => Promise<T[]>, o
 }
 
 const loadVehicles = (limit: number, offset: number) =>
-  gqlRequest<{ vehicles: { items: Array<{ id: string; bumpedAt?: string | null }> } }>(
-    'query($f: VehiclesFilterInput){ vehicles(filter: $f){ items { id bumpedAt } } }',
+  gqlRequest<{ vehicles: { items: Array<{ id: string; brand?: string; model?: string; year?: number; bumpedAt?: string | null }> } }>(
+    'query($f: VehiclesFilterInput){ vehicles(filter: $f){ items { id brand model year bumpedAt } } }',
     { f: { limit, offset } },
     null,
   ).then((d) => d?.vehicles?.items ?? []);
 
 const loadParts = (limit: number, offset: number) =>
-  gqlRequest<{ parts: { items: Array<{ id: string; bumpedAt?: string | null }> } }>(
-    'query($f: PartsFilterInput){ parts(filter: $f){ items { id bumpedAt } } }',
+  gqlRequest<{ parts: { items: Array<{ id: string; name?: string; bumpedAt?: string | null }> } }>(
+    'query($f: PartsFilterInput){ parts(filter: $f){ items { id name bumpedAt } } }',
     { f: { limit, offset } },
     null,
   ).then((d) => d?.parts?.items ?? []);
@@ -67,9 +68,9 @@ export async function entriesOf(kind: SitemapKind, chunk: number): Promise<Entry
     case 'pages':
       return chunk === 0 ? STATIC_PATHS.map((path) => ({ path })) : [];
     case 'vehicles':
-      return (await paged(loadVehicles, offset, CHUNK)).map((v) => ({ path: `/vehicles/${v.id}`, lastModified: v.bumpedAt }));
+      return (await paged(loadVehicles, offset, CHUNK)).map((v) => ({ path: vehiclePath(v), lastModified: v.bumpedAt }));
     case 'parts':
-      return (await paged(loadParts, offset, CHUNK)).map((p) => ({ path: `/parts/${p.id}`, lastModified: p.bumpedAt }));
+      return (await paged(loadParts, offset, CHUNK)).map((p) => ({ path: partPath(p), lastModified: p.bumpedAt }));
     case 'services': {
       const d = await gqlRequest<{ serviceCenters: Array<{ id: string; slug?: string | null; updatedAt?: string }> }>(
         '{ serviceCenters { id slug updatedAt } }',

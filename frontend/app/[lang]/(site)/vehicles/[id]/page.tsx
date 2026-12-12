@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { localizeText } from '@/lib/localizeText';
+import { idFromSlug, vehiclePath } from '@/lib/slug';
 import { JsonLd } from '@/ssr/JsonLd';
 import { isMissing, loadQuery, Prefetched, prefetchQueries } from '@/ssr/prefetch';
 import { autoDetailQuery } from '@/ssr/queries';
@@ -37,7 +38,8 @@ type Vehicle = {
 const titleOf = (car: Vehicle) => [car.brand, car.model, car.year].filter(Boolean).join(' ');
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { lang, id } = await params;
+  const { lang, id: param } = await params;
+  const id = idFromSlug(param);
   const car = await loadQuery<Vehicle>(autoDetailQuery(id));
   if (!car) return {};
   const strings = await seoStrings(lang);
@@ -53,7 +55,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const text = localizeText(car.translations, lang, 'description', car.description);
   return pageMetadata({
     lang,
-    path: `/vehicles/${id}`,
+    path: vehiclePath(car),
     title: titleOf(car),
     description: text ? `${description}. ${text}` : description,
     images: car.imageUrls,
@@ -62,7 +64,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Params) {
-  const { lang, id } = await params;
+  const { lang, id: param } = await params;
+  const id = idFromSlug(param);
   const client = await prefetchQueries([autoDetailQuery(id)]);
 
   // A listing that does not exist is a real 404 for search engines.
@@ -71,7 +74,7 @@ export default async function Page({ params }: Params) {
   const car = client.getQueryData(autoDetailQuery(id).queryKey) as Vehicle | null;
   const strings = await seoStrings(lang);
   const section = car?.purpose === 'RENT' ? 'rent' : 'cars';
-  const path = `/${lang}/vehicles/${id}`;
+  const path = `/${lang}${car ? vehiclePath(car) : `/vehicles/${id}`}`;
 
   return (
     <Prefetched client={client}>

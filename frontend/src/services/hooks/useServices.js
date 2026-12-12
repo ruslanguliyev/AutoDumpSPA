@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { useFiltersStore } from '@/features/filters/store/useFiltersStore';
+import { useFilters } from '@/features/filters/store/useFiltersStore';
 import { servicesBrandCatalogQuery, servicesListQuery } from '@/ssr/queries';
 const SERVICES_QUERY_KEY = 'services';
 
 export const useServices = () => {
-  const filters = useFiltersStore((state) => state.filters.services);
+  const filters = useFilters('services');
 
   const query = useQuery({
     ...servicesListQuery(filters),

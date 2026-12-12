@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useFiltersStore } from '@/features/filters/store/useFiltersStore';
+import { useFilters } from '@/features/filters/store/useFiltersStore';
 import { useSellersData } from '@/sellers/hooks/useSellersData';
 import { hasPublicSellerPage } from '@/shared/utils/sellerType';
 
@@ -12,7 +12,7 @@ const normalize = (value) => String(value ?? '').trim().toLowerCase();
 
 export const useSellers = () => {
   const { t } = useTranslation('sellers');
-  const filters = useFiltersStore((state) => state.filters.sellers);
+  const filters = useFilters('sellers');
   const { sellers: sellersData, isLoading } = useSellersData();
   const safeSellers = useMemo(
     () => (Array.isArray(sellersData) ? sellersData : []),

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { getAutos } from '@/vehicles/api/autos';
+import { homeFeaturedAutosQuery } from '@/ssr/queries';
 import AutoCard from '@/vehicles/components/AutoCardComponent/AutoCard';
 import { ROUTES, withLang } from '@/shared/constants/routes';
 import { useLanguageSync } from '@/shared/hooks/useLanguageSync';
@@ -12,8 +12,7 @@ const VEHICLES_LIMIT = 4;
 
 const useFeaturedVehicles = () => {
   return useQuery({
-    queryKey: ['autos', 'featured'],
-    queryFn: getAutos,
+    ...homeFeaturedAutosQuery(),
     staleTime: 30_000,
   });
 };

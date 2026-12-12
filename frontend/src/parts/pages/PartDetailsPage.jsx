@@ -27,6 +27,7 @@ import { TrustBlock } from '@/shared/blocks/TrustBlock/TrustBlock';
 import { useTrackView } from '@/features/promotions/hooks/usePromotions';
 import { buildPartMobileBar } from '@/parts/pages/partDetail/PartDetailMobileBar';
 import { formatNumber, intlLocale } from '@/lib/format';
+import { idFromSlug } from '@/lib/slug';
 
 const SpecRow = ({ label, value }) => (
   <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-border py-3">
@@ -48,7 +49,7 @@ export default function PartDetailsPage() {
   const { t, i18n } = useTranslation(['part', 'common']);
   const locale = intlLocale(i18n.language);
   const { language } = useLanguageSync();
-  const { id } = useParams();
+  const id = idFromSlug(useParams().id);
   const { data: part, isLoading, isError } = usePartDetails(id);
   // Name and description follow the interface language once the listing has translations.
   const localized = localizePart(part, i18n.language);

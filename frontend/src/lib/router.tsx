@@ -25,6 +25,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useSyncExternalStore,
   type AnchorHTMLAttributes,
   type CSSProperties,
   type ReactNode,
@@ -194,10 +195,35 @@ export type Location = {
   key: string;
 };
 
+/*
+ * The query string for useLocation. Next's useSearchParams makes a page
+ * impossible to build ahead of time (ISR), and layout parts such as the header
+ * call useLocation on every page. So the query string is copied here by
+ * <SearchParamsBridge> (inside a Suspense boundary) after the first render,
+ * and the server and the first browser render both see "".
+ */
+let currentSearch = '';
+const searchListeners = new Set<() => void>();
+const subscribeSearch = (listener: () => void) => {
+  searchListeners.add(listener);
+  return () => searchListeners.delete(listener);
+};
+const getSearch = () => currentSearch;
+const getServerSearch = () => '';
+
+export const SearchParamsBridge = () => {
+  const query = useNextSearchParams()?.toString() ?? '';
+  useEffect(() => {
+    if (query === currentSearch) return;
+    currentSearch = query;
+    searchListeners.forEach((listener) => listener());
+  }, [query]);
+  return null;
+};
+
 export const useLocation = (): Location => {
   const pathname = usePathname() ?? '/';
-  const searchParams = useNextSearchParams();
-  const query = searchParams?.toString() ?? '';
+  const query = useSyncExternalStore(subscribeSearch, getSearch, getServerSearch);
   return useMemo(
     () => ({
       pathname,
@@ -245,7 +271,6 @@ export type SetURLSearchParams = (
 
 export const useSearchParams = (): [URLSearchParams, SetURLSearchParams] => {
   const nextParams = useNextSearchParams();
-  const router = useRouter();
   const pathname = usePathname() ?? '/';
   const query = nextParams?.toString() ?? '';
   const params = useMemo(() => new URLSearchParams(query), [query]);
@@ -256,10 +281,13 @@ export const useSearchParams = (): [URLSearchParams, SetURLSearchParams] => {
       );
       const qs = resolved.toString();
       const href = qs ? `${pathname}?${qs}` : pathname;
-      if (options?.replace) router.replace(href, { scroll: false });
-      else router.push(href, { scroll: false });
+      // The History API keeps Next's useSearchParams in sync without asking the
+      // server to render the page again: filter changes stay instant and
+      // don't refetch the list on the server.
+      if (options?.replace) window.history.replaceState(null, '', href);
+      else window.history.pushState(null, '', href);
     },
-    [router, pathname],
+    [pathname],
   );
   return [params, setParams];
 };

@@ -111,3 +111,15 @@ export const specialistsListQuery = (normalizedFilters) => ({
   queryKey: ['specialists', stableSpecialistsKey(normalizedFilters)],
   queryFn: () => specialistsApi.getSpecialists(normalizedFilters),
 });
+
+/** Home page: the best-rated of the first 50 parts. */
+export const homeRecommendedPartsQuery = () => ({
+  queryKey: ['parts', 'recommended'],
+  queryFn: () => fetchParts({ ...PARTS_DEFAULT_FILTER, limit: 50 }),
+});
+
+/** Home page: the newest vehicles. */
+export const homeFeaturedAutosQuery = () => ({
+  queryKey: ['autos', 'featured'],
+  queryFn: getAutos,
+});

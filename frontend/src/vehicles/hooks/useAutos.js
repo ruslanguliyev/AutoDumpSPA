@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 
 import { VEHICLE_CATALOG_LIMIT } from '@/shared/constants/catalogLimits';
-import { useFiltersStore } from '@/features/filters/store/useFiltersStore';
+import { useFilters } from '@/features/filters/store/useFiltersStore';
 import { filterAutosCatalog } from '@/vehicles/api/autos';
 import { carsCatalogQuery } from '@/ssr/queries';
 
@@ -58,7 +58,7 @@ const normalizeFilters = (filters) => ({
 });
 
 export const useAutos = () => {
-  const filters = useFiltersStore((state) => state.filters.cars);
+  const filters = useFilters('cars');
 
   const normalizedFilters = useMemo(
     () => normalizeFilters(filters),

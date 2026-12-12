@@ -1,14 +1,14 @@
 import { useMemo } from 'react';
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { sanitizeFilters } from '@/parts/utils/filterParts';
-import { useFiltersStore } from '@/features/filters/store/useFiltersStore';
+import { useFilters } from '@/features/filters/store/useFiltersStore';
 import { partsListQuery, partsOptionsQuery } from '@/ssr/queries';
 
 const PARTS_QUERY_KEY = 'parts';
 
 export const useParts = () => {
   const queryClient = useQueryClient();
-  const filters = useFiltersStore((state) => state.filters.parts);
+  const filters = useFilters('parts');
 
   const normalizedFilters = useMemo(
     () => sanitizeFilters(filters),

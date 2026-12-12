@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { fetchParts } from '@/parts/api/parts.api';
-import { PARTS_DEFAULT_FILTER } from '@/parts/utils/parts.constants';
+import { homeRecommendedPartsQuery } from '@/ssr/queries';
 import PartCard from '@/parts/components/PartCard/PartCard';
 import SectionHeader from '@/shared/ui/SectionHeader';
 import Skeleton from '@/shared/ui/Skeleton';
@@ -11,8 +10,7 @@ const RECOMMENDED_LIMIT = 4;
 
 const useRecommendedParts = () => {
   return useQuery({
-    queryKey: ['parts', 'recommended'],
-    queryFn: () => fetchParts({ ...PARTS_DEFAULT_FILTER, limit: 50 }),
+    ...homeRecommendedPartsQuery(),
     staleTime: 60_000,
   });
 };

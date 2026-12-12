@@ -1,25 +1,31 @@
 import type { Metadata } from 'next';
 
-import { FILTER_DEFAULTS } from '@/features/filters/store/filters.defaults';
 import { sanitizeFilters } from '@/parts/utils/filterParts';
 import { partsListQuery, partsOptionsQuery } from '@/ssr/queries';
 import { Prefetched, prefetchQueries } from '@/ssr/prefetch';
 import { sectionMetadata } from '@/ssr/seo';
 
 import View from './view';
+import { FiltersSeed } from '@/features/filters/FiltersSeed';
+import { filtersFromSearchParams } from '@/features/filters/utils/filtersFromParams';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   return sectionMetadata(lang, 'parts', '/parts');
 }
 
-// The first page of the catalogue is in the HTML. Filters from the URL are
-// applied in the browser right after it loads.
-export default async function Page() {
-  const client = await prefetchQueries([partsOptionsQuery(), partsListQuery(sanitizeFilters(FILTER_DEFAULTS.parts))]);
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+// Filters in the URL (?q=…&category=…) are read here, so the HTML already holds
+// the filtered list.
+export default async function Page({ searchParams }: { searchParams: SearchParams }) {
+  const filters = filtersFromSearchParams('parts', await searchParams);
+  const client = await prefetchQueries([partsOptionsQuery(), partsListQuery(sanitizeFilters(filters))]);
   return (
     <Prefetched client={client}>
-      <View />
+      <FiltersSeed domain="parts" filters={filters}>
+        <View />
+      </FiltersSeed>
     </Prefetched>
   );
 }

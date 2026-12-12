@@ -24,11 +24,12 @@ import { VehicleDetailSpecs } from './VehicleDetailSpecs';
 import { VehicleDetailMechanics } from './VehicleDetailMechanics';
 import { VehicleDetailSellerSidebar } from './VehicleDetailSellerSidebar';
 import { buildVehicleMobileBar } from './VehicleDetailMobileBar';
+import { idFromSlug } from '@/lib/slug';
 
 export default function VehicleDetail() {
   const { t } = useTranslation(['vehicle', 'sellers', 'dashboard']);
   const { language } = useLanguageSync();
-  const { id } = useParams();
+  const id = idFromSlug(useParams().id);
   const { data: car, isLoading } = useAutoDetails(id);
   useTrackView('LISTING', car?.listingId ?? undefined);
 
