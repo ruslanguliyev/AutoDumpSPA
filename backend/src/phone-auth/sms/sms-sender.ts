@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { maskPhone } from '../phone';
+import { plivoFromEnv } from './plivo-sms-sender';
 
 /** Injection token for the SMS gateway. */
 export const SMS_SENDER = Symbol('SMS_SENDER');
@@ -41,9 +42,9 @@ export function createSmsSender(provider = process.env.SMS_PROVIDER ?? 'mock'): 
     case '':
     case 'mock':
       return new MockSmsSender();
+    case 'plivo':
+      return plivoFromEnv();
     default:
-      throw new Error(
-        `Unknown SMS_PROVIDER "${provider}". Only "mock" exists until a gateway is chosen.`,
-      );
+      throw new Error(`Unknown SMS_PROVIDER "${provider}". Use "mock" or "plivo".`);
   }
 }
