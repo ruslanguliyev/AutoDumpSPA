@@ -1,13 +1,14 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-export const SUPPORTED_LANGUAGES = ['en', 'ru', 'az'];
-export const DEFAULT_LANGUAGE = 'az';
-export const NAMESPACES = ['common', 'part', 'vehicle', 'sellers', 'services', 'specialists', 'addListing', 'addItem', 'auth', 'home', 'dashboard', 'promote', 'aiChat'];
+import { DEFAULT_LANGUAGE, NAMESPACES, SUPPORTED_LANGUAGES } from './languages';
 
-// Each locale file is its own lazy module. vite.config.js groups them into one
-// chunk per language, so a visitor downloads only the language they use.
-const localeFiles = import.meta.glob('./locales/*/*.json', { import: 'default' });
+export { DEFAULT_LANGUAGE, NAMESPACES, SUPPORTED_LANGUAGES };
+
+// Each locale file is its own lazy module, so a visitor downloads only the
+// language they use.
+const importLocale = (lang, ns) =>
+  import(`./locales/${lang}/${ns}.json`).then((module) => module.default ?? module);
 
 const loadedLanguages = new Set();
 const pendingLanguages = new Map();
@@ -17,9 +18,9 @@ export const loadLanguage = (lang) => {
   if (!pendingLanguages.has(lang)) {
     const request = Promise.all(
       NAMESPACES.map(async (ns) => {
-        const load = localeFiles[`./locales/${lang}/${ns}.json`];
-        if (!load) return;
-        i18n.addResourceBundle(lang, ns, await load(), true, true);
+        const bundle = await importLocale(lang, ns).catch(() => null);
+        if (!bundle) return;
+        i18n.addResourceBundle(lang, ns, bundle, true, true);
       }),
     )
       .then(() => {
@@ -35,6 +36,7 @@ export const loadLanguage = (lang) => {
 
 // Get initial language from the URL prefix, then localStorage (via Zustand persist) or default
 const getInitialLanguage = () => {
+  if (typeof window === 'undefined') return DEFAULT_LANGUAGE;
   // A deep link such as /ru/cars wins over the stored language, otherwise the
   // first paint would flash the stored language until the URL sync catches up.
   const urlLang = window.location.pathname.split('/')[1];

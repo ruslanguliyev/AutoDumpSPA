@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router';
 
 import { useFiltersStore, useFilters } from '../store/useFiltersStore';
 import { getDefaultFilters } from '../store/filters.defaults';
+import { buildFiltersFromParams } from '../utils/filtersFromParams';
+
+export { buildFiltersFromParams };
 import type { DomainFilters, FilterDomain, FilterValue } from '../types/filters.types';
 
 export type UrlParamMapping = {
@@ -16,8 +19,6 @@ export type FiltersUrlSyncConfig = {
   paramMap: UrlParamMapping[];
 };
 
-const defaultParse = (value: string): FilterValue => value;
-
 const defaultSerialize = (value: FilterValue): string | null => {
   if (value === null || value === undefined || value === '') return null;
   if (Array.isArray(value)) {
@@ -27,24 +28,6 @@ const defaultSerialize = (value: FilterValue): string | null => {
     return value ? 'true' : null;
   }
   return String(value);
-};
-
-/** Exported for useParts to read URL params synchronously on first render */
-export const buildFiltersFromParams = (
-  params: URLSearchParams,
-  defaults: DomainFilters,
-  paramMap: UrlParamMapping[]
-): DomainFilters => {
-  const next: DomainFilters = { ...defaults };
-
-  paramMap.forEach(({ param, key, parse = defaultParse }) => {
-    const value = params.get(param);
-    if (value !== null && value !== '') {
-      next[key] = parse(value);
-    }
-  });
-
-  return next;
 };
 
 const buildParamsFromFilters = (

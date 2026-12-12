@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router";
 import { ChevronDown, Heart, Menu, Plus, User, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -7,42 +7,20 @@ import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { useFavoritesStore } from "@/shared/store/favoritesStore";
 import { useLanguageSync } from "@/shared/hooks/useLanguageSync";
 import { HeaderLanguageSelector, HeaderThemeToggle } from "./HeaderUtilities";
-import logoUrl from "@/assets/images/autobaz-logo.svg";
+import logoUrlAsset from "@/assets/images/autobaz-logo.svg";
 import { MegaMenu } from "@/components/navigation";
 import { PARTS_MEGA_MENU } from "@/domain/navigation/megaMenu.config";
 import { useNavStore } from "@/shared/store/navStore";
 import { SUPPORTED_LANGUAGES } from "@/i18n/config";
 import { ROUTES, withLang } from "@/shared/constants/routes";
 import Button from "@/shared/ui/button";
+import { assetUrl } from '@/lib/assetUrl';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
+const logoUrl = assetUrl(logoUrlAsset);
 
 /** Below this the drawer carries the whole navigation. */
 const DESKTOP_QUERY = "(max-width: 1023.98px)";
 
-const useMediaQuery = (query) => {
-    const getMatch = () => {
-        if (typeof window === "undefined") return false;
-        return window.matchMedia(query).matches;
-    };
-
-    const [matches, setMatches] = useState(getMatch);
-
-    useEffect(() => {
-        const mql = window.matchMedia(query);
-        const sync = () => setMatches(mql.matches);
-
-        sync();
-        if (typeof mql.addEventListener === "function") {
-            mql.addEventListener("change", sync);
-            return () => mql.removeEventListener("change", sync);
-        }
-
-        // Safari fallback
-        mql.addListener(sync);
-        return () => mql.removeListener(sync);
-    }, [query]);
-
-    return matches;
-};
 
 const navLinkBase =
     "inline-flex h-11 items-center rounded-[var(--radius)] px-2.5 text-[15px] font-semibold no-underline transition bg-transparent focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";

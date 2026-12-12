@@ -8,9 +8,19 @@ import { notifySessionExpired } from '@/lib/authToken';
  *   Pass `token` explicitly to override it (or `null` to send the request anonymously).
  */
 export const GQL_URL: string =
-  import.meta.env.VITE_API_URL ??
-  import.meta.env.VITE_GRAPHQL_ENDPOINT ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT ??
   'http://localhost:4000/graphql';
+
+/**
+ * Where a request goes. In the browser that is GQL_URL (often the relative
+ * "/graphql"); on the server, which has no origin, it is the backend itself.
+ */
+const requestUrl = (): string => {
+  if (typeof window !== 'undefined' || /^https?:/i.test(GQL_URL)) return GQL_URL;
+  const backend = process.env.BACKEND_ORIGIN ?? 'http://localhost:4000';
+  return `${backend.replace(/\/+$/, '')}${GQL_URL.startsWith('/') ? GQL_URL : `/${GQL_URL}`}`;
+};
 
 export const TOKEN_STORAGE_KEY = 'autobaz-token';
 
@@ -40,7 +50,7 @@ export async function gqlRequest<T = unknown>(
 ): Promise<T> {
   const authToken = token === undefined ? readStoredToken() : token;
 
-  const res = await fetch(GQL_URL, {
+  const res = await fetch(requestUrl(), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

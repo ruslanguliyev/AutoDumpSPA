@@ -15,7 +15,7 @@ export async function fetchGenerations(
   if (genCache.has(key)) return genCache.get(key) ?? [];
   if (genCache.size > 100) genCache.clear();
 
-  const apiKey = import.meta.env.VITE_CAR_API_KEY as string | undefined;
+  const apiKey = process.env.NEXT_PUBLIC_CAR_API_KEY as string | undefined;
   if (!apiKey) return [];
 
   try {
@@ -57,7 +57,7 @@ export async function fetchGenerations(
 }
 
 export function getGenerationPhotoUrl(make: string, model: string, year: number): string {
-  const key = (import.meta.env.VITE_CARIMAGES_API_KEY as string | undefined) ?? '';
+  const key = (process.env.NEXT_PUBLIC_CARIMAGES_API_KEY as string | undefined) ?? '';
   return `https://api.carimagesapi.com/v1/image?make=${encodeURIComponent(
     make
   )}&model=${encodeURIComponent(model)}&year=${year}&apikey=${key}&format=webp&width=400`;

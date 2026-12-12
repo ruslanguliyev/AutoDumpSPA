@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 
 import { useFavoritesStore } from '@/shared/store/favoritesStore';
@@ -16,6 +16,7 @@ import { Badge } from '@/shared/ui/Badge';
 import { Chip } from '@/shared/ui/Chip';
 import { FavoriteButton } from '@/shared/ui/FavoriteButton';
 import Button from '@/shared/ui/button';
+import { vehiclePath } from '@/lib/slug';
 
 /**
  * Catalogue card in the turbo.az rhythm: four single lines under the photo.
@@ -106,7 +107,7 @@ function CatalogAutoCard({ car, variant = 'sale' }) {
                 <h3 className="mt-0.5 text-[15px] font-bold leading-5 text-foreground">
                     {/* Stretched link: the whole card opens the listing, the heart does not. */}
                     <Link
-                        to={`/vehicles/${car.id}`}
+                        to={vehiclePath(car)}
                         className="block truncate after:absolute after:inset-0 after:content-['']"
                     >
                         {title}
@@ -134,7 +135,7 @@ function CatalogAutoCard({ car, variant = 'sale' }) {
                     <>
                         <div className="flex-1" />
                         <Button asChild variant="secondary" className="relative z-10 mt-2 w-full">
-                            <Link to={`/vehicles/${car.id}`}>{t('card.checkAvailability')}</Link>
+                            <Link to={vehiclePath(car)}>{t('card.checkAvailability')}</Link>
                         </Button>
                     </>
                 ) : null}
@@ -248,7 +249,7 @@ function SellerStockCard({ car, variant = 'sale' }) {
 
                 <h3 className="text-[16px] font-semibold leading-6 text-foreground">
                     <Link
-                        to={`/vehicles/${car.id}`}
+                        to={vehiclePath(car)}
                         className="block truncate after:absolute after:inset-0 after:content-['']"
                     >
                         {title}

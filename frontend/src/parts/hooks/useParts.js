@@ -1,15 +1,14 @@
 import { useMemo } from 'react';
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
-import { fetchParts } from '@/parts/api/parts.api';
 import { sanitizeFilters } from '@/parts/utils/filterParts';
-import { useFiltersStore } from '@/features/filters/store/useFiltersStore';
-import { PARTS_DEFAULT_FILTER } from '@/parts/utils/parts.constants';
+import { useFilters } from '@/features/filters/store/useFiltersStore';
+import { partsListQuery, partsOptionsQuery } from '@/ssr/queries';
 
 const PARTS_QUERY_KEY = 'parts';
 
 export const useParts = () => {
   const queryClient = useQueryClient();
-  const filters = useFiltersStore((state) => state.filters.parts);
+  const filters = useFilters('parts');
 
   const normalizedFilters = useMemo(
     () => sanitizeFilters(filters),
@@ -18,27 +17,15 @@ export const useParts = () => {
 
   // Unfiltered dataset: used for select options (brands/models/locations).
   // Keep independent from current filters so options don't collapse.
-  const unfilteredFilters = useMemo(
-    () =>
-      sanitizeFilters({
-        ...PARTS_DEFAULT_FILTER,
-        // ensure we fetch the full dataset for option derivation
-        limit: 10_000,
-        offset: 0,
-      }),
-    []
-  );
-
+  // (the full dataset is fetched for option derivation)
   const allPartsQuery = useQuery({
-    queryKey: [PARTS_QUERY_KEY, 'all', unfilteredFilters],
-    queryFn: () => fetchParts(unfilteredFilters),
+    ...partsOptionsQuery(),
     staleTime: 30_000,
     placeholderData: keepPreviousData,
   });
 
   const query = useQuery({
-    queryKey: [PARTS_QUERY_KEY, normalizedFilters],
-    queryFn: () => fetchParts(normalizedFilters),
+    ...partsListQuery(normalizedFilters),
     staleTime: 30_000,
     placeholderData: keepPreviousData,
   });

@@ -1,5 +1,5 @@
 import type { ReactNode, MouseEventHandler } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 
 type CardCTAVariant = 'primary' | 'brand';
 

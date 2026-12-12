@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -6,7 +6,9 @@ import { ROUTES, withLang } from '@/shared/constants/routes';
 import { useLanguageSync } from '@/shared/hooks/useLanguageSync';
 import { HeaderLanguageSelector } from '@/shared/layout/Header/HeaderUtilities';
 import Button from '@/shared/ui/button';
-import logoUrl from '@/assets/images/autobaz-logo.svg';
+import logoUrlAsset from '@/assets/images/autobaz-logo.svg';
+import { assetUrl } from '@/lib/assetUrl';
+const logoUrl = assetUrl(logoUrlAsset);
 
 const columnTitleClass =
   'mb-3 text-[12px] font-semibold uppercase leading-none tracking-[0.06em] text-muted-foreground';

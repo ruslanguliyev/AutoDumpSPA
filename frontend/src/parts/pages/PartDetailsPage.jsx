@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 
 import Breadcrumbs from '@/shared/ui/Breadcrumbs/Breadcrumbs';
@@ -16,7 +16,6 @@ import { ContactSellerForm } from '@/features/inquiries/components/ContactSeller
 import { ReportListingForm } from '@/features/moderation/components/ReportListingForm';
 import { ReviewsSection } from '@/features/reviews/components/ReviewsSection';
 import { usePartDetails } from '@/parts/hooks/usePartDetails';
-import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { formatPartCategoryLabel } from '@/parts/utils/partCategoryLabel';
 import { localizePart } from '@/parts/utils/localizePart';
 import {
@@ -28,6 +27,7 @@ import { TrustBlock } from '@/shared/blocks/TrustBlock/TrustBlock';
 import { useTrackView } from '@/features/promotions/hooks/usePromotions';
 import { buildPartMobileBar } from '@/parts/pages/partDetail/PartDetailMobileBar';
 import { formatNumber, intlLocale } from '@/lib/format';
+import { idFromSlug } from '@/lib/slug';
 
 const SpecRow = ({ label, value }) => (
   <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-border py-3">
@@ -49,11 +49,10 @@ export default function PartDetailsPage() {
   const { t, i18n } = useTranslation(['part', 'common']);
   const locale = intlLocale(i18n.language);
   const { language } = useLanguageSync();
-  const { id } = useParams();
+  const id = idFromSlug(useParams().id);
   const { data: part, isLoading, isError } = usePartDetails(id);
   // Name and description follow the interface language once the listing has translations.
   const localized = localizePart(part, i18n.language);
-  useDocumentTitle(localized.name || undefined);
   useTrackView('PART', part?.id);
 
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);

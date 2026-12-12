@@ -1,4 +1,4 @@
-const GQL_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/graphql';
+const GQL_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/graphql';
 const API_BASE = GQL_URL.replace(/\/graphql$/, '');
 
 /**

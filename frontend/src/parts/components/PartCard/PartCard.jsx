@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 
 import { CardWrapper } from '@/shared/ui/CardWrapper';
@@ -10,6 +10,7 @@ import { formatPrice, intlLocale, listingFreshness } from '@/lib/format';
 import { ListingPhoto } from '@/shared/ui/ListingImagePlaceholder';
 import { formatPartCategoryLabel } from '@/parts/utils/partCategoryLabel';
 import { localizePart } from '@/parts/utils/localizePart';
+import { partPath } from '@/lib/slug';
 
 /**
  * The part card, used by the parts catalogue, the home page and a seller's parts tab.
@@ -102,7 +103,7 @@ export default function PartCard({ part }) {
                     {/* Stretched link: the whole card opens the part, the heart does not. */}
                     {partId != null ? (
                         <Link
-                            to={`/parts/${partId}`}
+                            to={partPath({ id: partId, name: part?.name ?? name })}
                             title={name}
                             className="block truncate transition-colors hover:text-primary after:absolute after:inset-0 after:content-['']"
                         >

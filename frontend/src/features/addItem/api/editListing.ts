@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { DRAFT_QUERY_KEY, getDraft, putDraft } from '@/features/addItem/api/useDraft';

@@ -1,17 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { getServiceById, getServiceBySlug } from '@/services/api/services.query';
-
-const SERVICE_QUERY_KEY = 'service';
+import { serviceQuery } from '@/ssr/queries';
 
 export const useService = (idOrSlug) => {
-  const isId = idOrSlug && !idOrSlug.includes('-');
-  
   const query = useQuery({
-    queryKey: [SERVICE_QUERY_KEY, idOrSlug],
-    queryFn: () => {
-      if (!idOrSlug) return null;
-      return isId ? getServiceById(idOrSlug) : getServiceBySlug(idOrSlug);
-    },
+    ...serviceQuery(idOrSlug),
     enabled: !!idOrSlug,
     staleTime: 30_000,
   });

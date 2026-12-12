@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 import { PanelLeftClose, PanelLeft } from 'lucide-react';
 import clsx from 'clsx';

@@ -1,22 +1,20 @@
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', '.next', 'next-env.d.ts']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
       js.configs.recommended,
       reactHooks.configs['recommended-latest'],
-      reactRefresh.configs.vite,
     ],
     languageOptions: {
       ecmaVersion: 2020,
-      globals: globals.browser,
+      globals: { ...globals.browser, process: 'readonly' },
       parserOptions: {
         ecmaVersion: 'latest',
         ecmaFeatures: { jsx: true },
@@ -33,10 +31,10 @@ export default defineConfig([
   })),
   {
     files: ['**/*.{ts,tsx}'],
-    extends: [reactHooks.configs['recommended-latest'], reactRefresh.configs.vite],
+    extends: [reactHooks.configs['recommended-latest']],
     languageOptions: {
       ecmaVersion: 2020,
-      globals: globals.browser,
+      globals: { ...globals.browser, process: 'readonly' },
       parserOptions: {
         ecmaFeatures: { jsx: true },
         sourceType: 'module',
@@ -47,13 +45,6 @@ export default defineConfig([
       '@typescript-eslint/no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', caughtErrorsIgnorePattern: '^_' }],
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-empty-object-type': 'warn',
-      'react-refresh/only-export-components': 'warn',
-    },
-  },
-  {
-    files: ['**/*.{js,jsx}'],
-    rules: {
-      'react-refresh/only-export-components': 'warn',
     },
   },
 ])

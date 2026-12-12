@@ -34,6 +34,9 @@ export const useThemeStore = create<ThemeStore>()(
     }),
     {
       name: THEME_STORAGE_KEY,
+      // Read from storage after the first render (see hydrateStores), so the
+      // server HTML and the first browser render match.
+      skipHydration: true,
       partialize: (state) => ({ theme: state.theme }),
       onRehydrateStorage: () => (state) => {
         if (state) {

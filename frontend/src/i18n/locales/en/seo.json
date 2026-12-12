@@ -1,0 +1,53 @@
+{
+  "home": {
+    "title": "Cars, parts and mechanics in Azerbaijan",
+    "description": "Cars for sale and rent, auto parts, car services and mechanics. Baku and all of Azerbaijan, prices in AZN."
+  },
+  "cars": {
+    "title": "Cars",
+    "description": "Cars for sale in Azerbaijan: search by make, model, year, price and city. Prices in AZN."
+  },
+  "rent": {
+    "title": "Rent",
+    "description": "Car rental in Baku and Azerbaijan: daily and monthly prices in AZN."
+  },
+  "parts": {
+    "title": "Parts",
+    "description": "New and used auto parts: search by category, make and model. Prices in AZN."
+  },
+  "services": {
+    "title": "Auto Services",
+    "description": "Car services in Azerbaijan: repair, diagnostics, body work, ratings and reviews."
+  },
+  "specialists": {
+    "title": "Specialists",
+    "description": "Car mechanics: specialisation, experience, ratings and reviews. Baku and all of Azerbaijan."
+  },
+  "sellers": {
+    "title": "Sellers",
+    "description": "Car dealers and parts sellers: listings, ratings and contacts."
+  },
+  "about": {
+    "title": "About",
+    "description": "About AutoBaz: the car marketplace for Azerbaijan."
+  },
+  "vehicle": {
+    "description": "{{title}}, {{year}}, {{mileage}}. Price: {{price}}. {{city}}"
+  },
+  "rental": {
+    "description": "{{title}}, {{year}}, for rent. {{city}}"
+  },
+  "part": {
+    "description": "{{title}}: {{price}}. {{city}}"
+  },
+  "service": {
+    "description": "{{title}}: car service, {{city}}. Rating {{rating}}, reviews: {{reviews}}."
+  },
+  "specialist": {
+    "description": "{{title}}: car mechanic, {{city}}. Rating {{rating}}, reviews: {{reviews}}."
+  },
+  "seller": {
+    "description": "{{title}}: {{city}}, listings: {{listings}}."
+  },
+  "notFound": "Page not found"
+}

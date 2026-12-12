@@ -1,4 +1,6 @@
-import sellerAvatarImg from '@/assets/images/png-clipart-user-profile-computer-icons-login-user-avatars-monochrome-black-thumbnail.png';
+import sellerAvatarImgAsset from '@/assets/images/png-clipart-user-profile-computer-icons-login-user-avatars-monochrome-black-thumbnail.png';
+import { assetUrl } from '@/lib/assetUrl';
+const sellerAvatarImg = assetUrl(sellerAvatarImgAsset);
 
 // ======================================================
 // 🔧 MOCK SERVICES DATA

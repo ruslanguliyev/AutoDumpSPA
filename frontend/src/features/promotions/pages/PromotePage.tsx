@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 import { ArrowUp, Check, Crown, Gem, Info } from 'lucide-react';
 

@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import type { DomainFilters, FilterDomain, FilterValue } from '../types/filters.types';
 import { FILTER_DEFAULTS, getDefaultFilters } from './filters.defaults';
+import { useFiltersSeed } from '../FiltersSeed';
 
 type FiltersUIState = {
   panelOpen: boolean;
@@ -225,6 +226,9 @@ export const useFiltersStore = create<FiltersStoreState>()(
     }),
     {
       name: FILTERS_UI_KEY,
+      // Read from storage after the first render (see hydrateStores), so the
+      // server HTML and the first browser render match.
+      skipHydration: true,
       partialize: (state) => ({ ui: state.ui }),
       merge: (persisted, current) => {
         const p = persisted as { ui?: Record<string, Partial<FiltersUIState>> };
@@ -241,10 +245,13 @@ export const useFiltersStore = create<FiltersStoreState>()(
   )
 );
 
-export const useFilters = (domain: FilterDomain): DomainFilters =>
-  useFiltersStore(
+export const useFilters = (domain: FilterDomain): DomainFilters => {
+  const seed = useFiltersSeed(domain);
+  const stored = useFiltersStore(
     useShallow((state) => state.filters[domain] ?? FILTER_DEFAULTS[domain])
   );
+  return seed ?? stored;
+};
 
 export const useFiltersUi = (domain: FilterDomain): FiltersUIState =>
   useFiltersStore(

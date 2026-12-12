@@ -1,16 +1,14 @@
 import { useMemo } from 'react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { getServices } from '@/services/api/services.query';
-import { getDefaultFilters } from '@/features/filters/store/filters.defaults';
-import { useFiltersStore } from '@/features/filters/store/useFiltersStore';
+import { useFilters } from '@/features/filters/store/useFiltersStore';
+import { servicesBrandCatalogQuery, servicesListQuery } from '@/ssr/queries';
 const SERVICES_QUERY_KEY = 'services';
 
 export const useServices = () => {
-  const filters = useFiltersStore((state) => state.filters.services);
+  const filters = useFilters('services');
 
   const query = useQuery({
-    queryKey: [SERVICES_QUERY_KEY, filters],
-    queryFn: () => getServices(filters),
+    ...servicesListQuery(filters),
     staleTime: 30_000,
     placeholderData: keepPreviousData,
   });
@@ -18,17 +16,8 @@ export const useServices = () => {
   const services = useMemo(() => query.data ?? [], [query.data]);
 
   /** Brand chips must reflect the city-scoped catalogue, not the current brand selection. */
-  const brandCatalogFilters = useMemo(() => {
-    const defaults = getDefaultFilters('services');
-    return {
-      ...defaults,
-      city: filters.city ?? '',
-    };
-  }, [filters.city]);
-
   const brandCatalogQuery = useQuery({
-    queryKey: [SERVICES_QUERY_KEY, 'brand-catalog', brandCatalogFilters.city],
-    queryFn: () => getServices(brandCatalogFilters),
+    ...servicesBrandCatalogQuery(filters.city ?? ''),
     staleTime: 30_000,
     placeholderData: keepPreviousData,
   });

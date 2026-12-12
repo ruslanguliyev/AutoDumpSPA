@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 
 import { useAutoDetails } from '@/vehicles/hooks/useAutoDetails';
 import { ROUTES, withLang } from '@/shared/constants/routes';
-import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useLanguageSync } from '@/shared/hooks/useLanguageSync';
 import { useSpecialistsQuery } from '@/specialists/hooks/useSpecialists';
 import { useFavoritesStore } from '@/shared/store/favoritesStore';
@@ -25,14 +24,13 @@ import { VehicleDetailSpecs } from './VehicleDetailSpecs';
 import { VehicleDetailMechanics } from './VehicleDetailMechanics';
 import { VehicleDetailSellerSidebar } from './VehicleDetailSellerSidebar';
 import { buildVehicleMobileBar } from './VehicleDetailMobileBar';
+import { idFromSlug } from '@/lib/slug';
 
 export default function VehicleDetail() {
   const { t } = useTranslation(['vehicle', 'sellers', 'dashboard']);
   const { language } = useLanguageSync();
-  const { id } = useParams();
+  const id = idFromSlug(useParams().id);
   const { data: car, isLoading } = useAutoDetails(id);
-  const title = car ? [car.brand, car.model, car.year].filter(Boolean).join(' ') : null;
-  useDocumentTitle(title);
   useTrackView('LISTING', car?.listingId ?? undefined);
 
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);

@@ -41,6 +41,9 @@ export const useAiChatStore = create<AiChatState>()(
     }),
     {
       name: 'avtobaz-ai-chat',
+      // Read from storage after the first render (see hydrateStores), so the
+      // server HTML and the first browser render match.
+      skipHydration: true,
       storage: createJSONStorage(() => sessionStorage),
       partialize: (state) => ({ entries: state.entries }),
     },

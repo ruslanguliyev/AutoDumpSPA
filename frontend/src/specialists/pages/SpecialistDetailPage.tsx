@@ -1,6 +1,5 @@
-import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { lazy, Suspense } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 import Breadcrumbs from '@/shared/ui/Breadcrumbs/Breadcrumbs';
 import Skeleton from '@/shared/ui/Skeleton';
@@ -37,7 +36,6 @@ const SpecialistDetailPage = () => {
 
   const { specialist, isLoading, error } = useSpecialistBySlug(slug);
   useTrackView('SPECIALIST', specialist?.id);
-  useDocumentTitle(specialist?.name);
 
   const showMemberships = membershipsEnabled();
   const { primaryService, isLoading: servicesLoading } = useSpecialistServices(specialist?.id);

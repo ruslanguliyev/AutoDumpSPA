@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 import { Eye, Heart, MessageSquare, Plus, TrendingUp } from 'lucide-react';
 

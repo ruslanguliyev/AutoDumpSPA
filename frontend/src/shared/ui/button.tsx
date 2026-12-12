@@ -61,7 +61,7 @@ const Button = ({
   const Comp = asChild ? Slot : 'button';
   const resolvedSize: ButtonSize = size ?? (variant === 'icon' ? 'icon' : 'md');
 
-  if (import.meta.env.DEV && resolvedSize === 'icon' && !props['aria-label']) {
+  if (process.env.NODE_ENV !== 'production' && resolvedSize === 'icon' && !props['aria-label']) {
     console.warn('Button: an icon-only button needs an aria-label.');
   }
 
